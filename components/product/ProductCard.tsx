@@ -13,7 +13,8 @@ export default function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
   const [added, setAdded] = useState(false);
   const wishlisted = isWishlisted(product.id);
-  const original = product.compare_at_price;
+  // `> 0` so a missing/zero compare price never renders a stray "0".
+  const original = product.compare_at_price && product.compare_at_price > 0 ? product.compare_at_price : null;
 
   const onAdd = (e: React.MouseEvent) => {
     e.stopPropagation();

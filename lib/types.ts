@@ -14,6 +14,20 @@ export type Product = {
   sort_order: number;
 };
 
+export type NutritionFact = { label: string; value: string };
+
+/** Full product row for the product page. */
+export type ProductDetail = Product & {
+  ingredients: string[];
+  nutrition: NutritionFact[];
+  benefits: string[];
+};
+
+export type BundleWithItems = Bundle & {
+  /** "Includes" list: product names, prefixed "2x " when quantity > 1. */
+  includes: string[];
+};
+
 export type Bundle = {
   id: string;
   slug: string;

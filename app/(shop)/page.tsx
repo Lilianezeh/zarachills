@@ -354,7 +354,8 @@ export default async function Home() {
             </div>
             <div className="grid md:grid-cols-2 gap-6">
               {bundles.map((bundle) => {
-                const saving = bundle.compare_at_price ? bundle.compare_at_price - bundle.price : 0;
+                const compare = bundle.compare_at_price && bundle.compare_at_price > 0 ? bundle.compare_at_price : null;
+                const saving = compare ? compare - bundle.price : 0;
                 return (
                   <div key={bundle.id} className="card overflow-hidden group">
                     <div className="grid sm:grid-cols-2">
@@ -379,10 +380,10 @@ export default async function Home() {
                             <span className="font-heading text-2xl font-bold text-primary-600">
                               {formatNaira(bundle.price)}
                             </span>
-                            {bundle.compare_at_price && (
+                            {compare && (
                               <>
                                 <span className="text-dark-200 line-through">
-                                  {formatNaira(bundle.compare_at_price)}
+                                  {formatNaira(compare)}
                                 </span>
                                 <span className="badge bg-accent-100 text-accent-700">
                                   Save {formatNaira(saving)}

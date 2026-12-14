@@ -1,6 +1,8 @@
+// Data errors throw on purpose: during ISR a failed refresh keeps the last good page, and a failed
+// build stops instead of prerendering an empty shop or a cached "not found".
 import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
-import type { Bundle, Product, Settings } from "@/lib/types";
+import type { Bundle, BundleWithItems, Product, ProductDetail, Settings } from "@/lib/types";
 
 const PRODUCT_COLUMNS =
   "id, slug, name, tagline, description, category, badge, goals, price, compare_at_price, image_url, sort_order";
@@ -14,7 +16,7 @@ export const getSettings = cache(async (): Promise<Settings | null> => {
     .select("whatsapp_number, phone, email, stats")
     .eq("id", 1)
     .maybeSingle();
-  if (error) console.error("getSettings:", error.message);
+  if (error) throw new Error(`getSettings: ${error.message}`);
   return data;
 });
 
@@ -32,7 +34,7 @@ export const getFeaturedBlends = cache(async (): Promise<Product[]> => {
     .not("badge", "is", null)
     .order("sort_order")
     .limit(6);
-  if (error) console.error("getFeaturedBlends:", error.message);
+  if (error) throw new Error(`getFeaturedBlends: ${error.message}`);
   return data ?? [];
 });
 
@@ -44,6 +46,66 @@ export const getBundles = cache(async (limit?: number): Promise<Bundle[]> => {
     .order("sort_order");
   if (limit) query = query.limit(limit);
   const { data, error } = await query;
-  if (error) console.error("getBundles:", error.message);
+  if (error) throw new Error(`getBundles: ${error.message}`);
   return data ?? [];
+});
+
+/** All active products (blends and snacks) in display order, for /shop. */
+export const getAllProducts = cache(async (): Promise<Product[]> => {
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select(PRODUCT_COLUMNS)
+    .eq("is_active", true)
+    .order("sort_order");
+  if (error) throw new Error(`getAllProducts: ${error.message}`);
+  return data ?? [];
+});
+
+/** The six blends (used by the quiz to resolve recommended slugs). */
+export const getBlends = cache(async (): Promise<Product[]> => {
+  const all = await getAllProducts();
+  return all.filter((p) => p.category === "blend");
+});
+
+export const getProductSlugs = async (): Promise<string[]> => {
+  const { data, error } = await createPublicClient().from("products").select("slug").eq("is_active", true);
+  if (error) throw new Error(`getProductSlugs: ${error.message}`);
+  return (data ?? []).map((p) => p.slug);
+};
+
+export const getProductBySlug = cache(async (slug: string): Promise<ProductDetail | null> => {
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select(`${PRODUCT_COLUMNS}, ingredients, nutrition, benefits`)
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (error) throw new Error(`getProductBySlug: ${error.message}`);
+  return data as ProductDetail | null;
+});
+
+/** "You May Also Like": the first 4 other products, as on the old site. */
+export const getRelatedProducts = cache(async (productId: string): Promise<Product[]> => {
+  const all = await getAllProducts();
+  return all.filter((p) => p.id !== productId).slice(0, 4);
+});
+
+/** Bundles with their "Includes" product names from bundle_items. */
+export const getBundlesWithItems = cache(async (): Promise<BundleWithItems[]> => {
+  const { data, error } = await createPublicClient()
+    .from("bundles")
+    .select(`${BUNDLE_COLUMNS}, bundle_items(quantity, product:products(name, sort_order))`)
+    .eq("is_active", true)
+    .order("sort_order");
+  if (error) throw new Error(`getBundlesWithItems: ${error.message}`);
+  type Row = Bundle & {
+    bundle_items: { quantity: number; product: { name: string; sort_order: number } | null }[];
+  };
+  return ((data ?? []) as unknown as Row[]).map(({ bundle_items, ...bundle }) => ({
+    ...bundle,
+    includes: [...bundle_items]
+      .filter((i) => i.product)
+      .sort((a, b) => a.product!.sort_order - b.product!.sort_order)
+      .map((i) => (i.quantity > 1 ? `${i.quantity}x ${i.product!.name}` : i.product!.name)),
+  }));
 });
