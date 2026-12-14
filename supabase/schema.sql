@@ -325,13 +325,13 @@ insert into products (slug, name, tagline, description, badge, goals, price, com
  '{"Promotes radiant skin","Rich in collagen-supporting nutrients","Hormonal balance support","Powerful antioxidants","Boosts immunity"}', 6);
 
 insert into products (slug, name, tagline, description, category, badge, price, sort_order) values
-('mixed-nuts','Mixed Nuts','A crunchy blend of premium roasted nuts',
+('mixed-nuts','Mixed NUTS','A crunchy blend of premium roasted nuts',
  'A wholesome mix of almonds, cashews, walnuts, and peanuts — lightly roasted and lightly salted for the perfect guilt-free snack.','snack',null,1500,7),
 ('greek-yogurt-parfait','Greek Yogurt Parfait','Creamy layers of Greek yogurt, granola, and berries',null,'snack','New',1800,8),
 ('protein-wrap','Protein Wrap','A filling wrap packed with lean protein and veggies',null,'snack','Popular',2200,9),
 ('chicken-avocado-sandwich','Chicken & Avocado Sandwich','Toasted sandwich with grilled chicken and creamy avocado',null,'snack',null,2500,10),
 ('fresh-fruit-cup','Fresh Fruit Cup','Seasonal fresh fruits, chopped and ready to enjoy',null,'snack',null,1200,11),
-('oat-honey-energy-bites','Oat & Honey Energy Bites','No-bake oat and honey energy bites',null,'snack','New',1500,12),
+('donuts','Donuts','No-bake oat and honey energy bites',null,'snack','New',1500,12),
 ('protein-smoothie','Protein Smoothie','A blended protein-packed smoothie with banana and spinach',null,'snack','New',2000,13);
 
 insert into bundles (slug, name, description, badge, price, compare_at_price, sort_order) values
