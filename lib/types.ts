@@ -52,4 +52,18 @@ export type Settings = {
   phone: string | null;
   email: string | null;
   stats: SiteStats | null;
+  delivery_states: string[] | null;
+};
+
+export type BlogPost = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  body: string | null;
+  cover_url: string | null;
+  category: string | null;
+  author: string;
+  read_minutes: number | null;
+  published_at: string;
 };

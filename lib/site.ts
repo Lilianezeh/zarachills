@@ -5,9 +5,9 @@
  */
 
 export const SOCIAL_LINKS = [
-  { label: "Instagram", url: "https://instagram.com/zarachillsorganicblends" },
-  { label: "Facebook", url: "https://www.facebook.com/share/1JLLiKgchL/" },
-  { label: "Twitter", url: "https://twitter.com/Zarachills001" },
+  { label: "Instagram", url: "https://instagram.com/zarachillsorganicblends", handle: "@zarachillsorganicblends" },
+  { label: "Facebook", url: "https://www.facebook.com/share/1JLLiKgchL/", handle: "zarachillsorganicblends" },
+  { label: "Twitter", url: "https://twitter.com/Zarachills001", handle: "@Zarachills001" },
 ] as const;
 
 export const NAV_LINKS = [
@@ -59,3 +59,12 @@ export const GOALS = [
 
 /** Preferred delivery time slots (same as the old checkout). */
 export const DELIVERY_TIME_SLOTS = ["8:00 AM - 12:00 PM", "12:00 PM - 4:00 PM", "4:00 PM - 8:00 PM"] as const;
+
+/** Business hours shown on /contact (same as the old site). */
+export const BUSINESS_HOURS = [
+  { days: "Monday - Friday", hours: "8:00 AM - 6:00 PM" },
+  { days: "Saturday", hours: "9:00 AM - 4:00 PM" },
+  { days: "Sunday", hours: "Closed" },
+] as const;
+
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");

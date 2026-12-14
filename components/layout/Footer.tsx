@@ -116,9 +116,9 @@ export default function Footer({ settings }: { settings: Settings | null }) {
             © {new Date().getFullYear()} Zarachills Organic Blends. All rights reserved.
           </p>
           <div className="flex flex-wrap justify-center gap-4 sm:gap-6 text-xs sm:text-sm text-white/40">
-            <span className="hover:text-white cursor-pointer transition-colors">Privacy Policy</span>
-            <span className="hover:text-white cursor-pointer transition-colors">Terms of Service</span>
-            <span className="hover:text-white cursor-pointer transition-colors">Shipping Info</span>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+            <Link href="/shipping" className="hover:text-white transition-colors">Shipping Info</Link>
           </div>
         </div>
       </div>
