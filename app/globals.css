@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Brand green */
+  --color-primary-50: #e8f5e9;
+  --color-primary-200: #a5d6a7;
+  --color-primary-400: #66bb6a;
+  --color-primary-500: #2e7d32;
+  --color-primary-600: #25702a;
+  --color-primary-700: #1b5e20;
+
+  /* Accent yellow / amber */
+  --color-accent-400: #ffca28;
+  --color-accent-500: #ffb300;
+  --color-accent-600: #ff8f00;
+  --color-orange: #ff6f00;
+  --color-cream: #fff8e1;
+
+  /* Charcoal */
+  --color-dark-800: #0d0d0d;
+  --color-dark-700: #1a1a1a;
+  --color-dark-600: #121212;
+  --color-dark-500: #2c2c2c;
+  --color-dark-200: #757575;
+
+  --color-border: #e5e7eb;
+  --color-sale: #bf360c;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+
+  /* Gradients -> bg-hero-overlay, bg-brand-bar, bg-card-gradient, bg-cta-gradient, bg-highlight */
+  --background-image-hero-overlay: linear-gradient(
+    to right,
+    rgba(18, 18, 18, 0.9),
+    rgba(18, 18, 18, 0.7),
+    rgba(18, 18, 18, 0.3)
+  );
+  --background-image-highlight: linear-gradient(to right, #ffca28, #ff6f00);
+  --background-image-brand-bar: linear-gradient(to right, #2e7d32, #25702a, #ffb300);
+  --background-image-card-gradient: linear-gradient(to bottom right, #e8f5e9, #fff8e1);
+  --background-image-cta-gradient: linear-gradient(to right, #2e7d32, #1b5e20);
+
+  --shadow-soft: 0 4px 24px rgb(0 0 0 / 0.08);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #ffffff;
+  color: var(--color-dark-600);
+  font-family: var(--font-sans);
+}
+
+html.dark body {
+  background-color: var(--color-dark-700);
+  color: #f3f4f6;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+}
+
+/* Centred max-width container with responsive side padding */
+@utility container-x {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+
+  @media (min-width: 640px) {
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility section-pad {
+  padding-block: 5rem;
+
+  @media (min-width: 768px) {
+    padding-block: 7rem;
+  }
+}
+
+/* Gradient text (#FFCA28 -> #FF6F00) */
+@utility text-highlight {
+  background-image: linear-gradient(to right, #ffca28, #ff6f00);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}

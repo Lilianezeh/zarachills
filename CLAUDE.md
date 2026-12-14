@@ -57,6 +57,11 @@ public/images/          logo, hero and other static images
    currency: 'NGN', maximumFractionDigits: 0 })` → `₦3,500`.
 8. Mobile first. Test every page at 375px wide.
 
+9. **Visual match:** this is an exact rebuild of https://zarachillsorganicblends.bolt.host. Colours,
+   fonts, spacing, layout, copy, images, video, logo, icons, buttons, animations and hover effects
+   must match the old site. Do not redesign or "improve" anything visual. When unsure, check the
+   old site's code (`reference/old-site/`).
+
 ## Design tokens
 
 Copy into the Tailwind theme (Tailwind v4: `@theme` in `app/globals.css`; v3: `tailwind.config`).
@@ -94,6 +99,19 @@ cards with soft shadows; badge chips; count-up stats on scroll; fade/slide-in on
 header transparent over the hero and solid after scrolling; light/dark toggle saved in
 localStorage; `.container-x` = centred max-width container with responsive side padding;
 `.section-pad` = `py-20 md:py-28`.
+
+## Rendering model
+
+Standard Next.js rendering (`cacheComponents` and `partialPrefetching` are off in `next.config.ts`).
+Pick per page:
+
+- Public catalogue pages (home, `/shop`, `/product/[slug]`, blog): `export const revalidate = 300;`
+  (ISR). Fetch with a cookie-less anon client so the page can be static. Call `revalidatePath` after
+  admin product/blog/settings changes.
+- Anything that reads the user session (admin, account, checkout, order status) or uses
+  `lib/supabase/server.ts` (`cookies()`): dynamic. Add `export const dynamic = "force-dynamic";`
+  when the page would otherwise be prerendered.
+- Route handlers (`app/api/*`) that touch the DB or Paystack: `export const dynamic = "force-dynamic";`.
 
 ## Environment variables
 
