@@ -62,43 +62,64 @@ public/images/          logo, hero and other static images
    must match the old site. Do not redesign or "improve" anything visual. When unsure, check the
    old site's code (`reference/old-site/`).
 
+10. Where PROMPTS.md asks for something that changes how the old site looks or behaves, the old site
+    wins. The security, payment and admin-login rules still apply.
+
 ## Design tokens
 
-Copy into the Tailwind theme (Tailwind v4: `@theme` in `app/globals.css`; v3: `tailwind.config`).
+Source of truth: the old site's compiled CSS (`reference/old-site/index-Bx6AMwF0.css`, Tailwind v3).
+They live in the `@theme` block of `app/globals.css` (Tailwind v4). Only shades the old site uses are
+defined. Class names such as `bg-secondary-500` or `text-dark-200` must keep working as on the old site.
 
 | Token | Hex | Use |
 |---|---|---|
-| primary-50 | #E8F5E9 | light section tints |
-| primary-200 | #A5D6A7 | accents on dark |
+| primary-50 | #E8F5E9 | light section tints, badge bg |
+| primary-100 | #C8E6C9 | light borders, hover |
+| primary-200 | #A5D6A7 | accents on dark, quote icons |
+| primary-300 | #81C784 | |
 | primary-400 | #66BB6A | accents on dark |
 | primary-500 | #2E7D32 | brand green: buttons, links |
-| primary-600 | #25702A | hover |
+| primary-600 | #25702A | hover, headings accent |
 | primary-700 | #1B5E20 | CTA gradient end |
-| accent-400 | #FFCA28 | gradient start, stars |
-| accent-500 | #FFB300 | badges |
-| accent-600 | #FF8F00 | hover |
-| orange | #FF6F00 | gradient end |
-| cream | #FFF8E1 | card gradient end |
-| dark-800 | #0D0D0D | footer in dark mode |
-| dark-700 | #1A1A1A | page background in dark mode, theme-color |
-| dark-600 | #121212 | dark sections, footer, body text |
-| dark-500 | #2C2C2C | dark cards |
+| primary-900 | #0A2A0A | dark gradient tint |
+| secondary-50 | #FFF8E1 | card gradient end |
+| secondary-100 | #FFECB3 | badge bg |
+| secondary-300 | #FFD54F | |
+| secondary-400 | #FFCA28 | highlight gradient start, stats, icons |
+| secondary-500 | #FFB300 | badges, stars, secondary button |
+| secondary-600 | #FFA000 | secondary button hover |
+| secondary-700 | #FF8F00 | badge text |
+| accent-50 | #FFF3E0 | |
+| accent-100 | #FFE0B2 | save badge bg |
+| accent-300 | #FFB74D | |
+| accent-400 | #FFA726 | |
+| accent-500 | #FF6F00 | highlight gradient end, discount badge |
+| accent-700 | #BF360C | save badge text |
+| dark-100 | #BDBDBD | body text in dark mode |
 | dark-200 | #757575 | muted text |
-| border | #E5E7EB | borders |
-| sale | #BF360C | discount badges |
+| dark-300 | #424242 | |
+| dark-400 | #2C2C2C | |
+| dark-500 | #1A1A1A | dark-mode borders, inputs |
+| dark-600 | #121212 | dark sections, footer, body text, dark cards |
+| dark-700 | #0A0A0A | page background in dark mode, theme-color |
+| dark-800 | #050505 | footer in dark mode |
+| gray-* | Tailwind v3 hex values | borders, hovers (v4 oklch grays overridden) |
+| border (default) | #E5E7EB | default border colour |
 
-Gradients:
-- Hero overlay: `linear-gradient(to right, rgba(18,18,18,.9), rgba(18,18,18,.7), rgba(18,18,18,.3))`
-- Highlight text: `#FFCA28 → #FF6F00` (bg-clip-text)
-- Brand bar: `#2E7D32 → #25702A → #FFB300`
-- Cards: `linear-gradient(to bottom right, #E8F5E9, #FFF8E1)`
-- CTA section: `#2E7D32 → #1B5E20`
+Fonts: Poppins for headings (`font-heading`), Inter for body (`font-body`).
+
+Gradients (Tailwind classes as on the old site; v3 sRGB interpolation is restored in `globals.css`):
+- Hero overlay: `bg-gradient-to-r from-dark-600/90 via-dark-600/70 to-dark-600/30`
+- Highlight text: `bg-gradient-to-r from-secondary-400 to-accent-500 bg-clip-text text-transparent`
+- Brand bar / `.heading-gradient`: `#2E7D32 → #25702A → #FFB300`
+- Cards: `bg-gradient-to-br from-primary-50 to-secondary-50`
+- CTA section: `bg-gradient-to-br from-primary-500 to-primary-700`
 
 Look and feel: dark charcoal sections alternate with white ones; pill buttons; `rounded-2xl`
 cards with soft shadows; badge chips; count-up stats on scroll; fade/slide-in on scroll;
 header transparent over the hero and solid after scrolling; light/dark toggle saved in
 localStorage; `.container-x` = centred max-width container with responsive side padding;
-`.section-pad` = `py-20 md:py-28`.
+`.section-pad` = `py-16 md:py-24`.
 
 ## Rendering model
 
