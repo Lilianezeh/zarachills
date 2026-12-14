@@ -94,7 +94,7 @@ export default function OrderConfirmationView({ order }: { order: ConfirmedOrder
             <div key={i} className="flex gap-3 items-center">
               <div className="w-14 h-14 rounded-xl overflow-hidden bg-primary-50 shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-                <img src={item.image_url || ""} alt={item.name} className="w-full h-full object-cover" />
+                <img src={item.image_url || undefined} alt={item.name} className="w-full h-full object-cover" />
               </div>
               <div className="flex-1">
                 <p className="font-medium text-dark-600">{item.name}</p>

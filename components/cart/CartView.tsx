@@ -62,7 +62,7 @@ export default function CartView() {
                 className="w-24 h-24 rounded-2xl overflow-hidden bg-primary-50 cursor-pointer shrink-0"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-                <img src={item.image_url || ""} alt={item.name} className="w-full h-full object-cover" />
+                <img src={item.image_url || undefined} alt={item.name} className="w-full h-full object-cover" />
               </div>
               <div className="flex-1 flex flex-col">
                 <div className="flex items-start justify-between">
