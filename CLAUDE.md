@@ -118,6 +118,18 @@ Pick per page:
 See `.env.example`. Locally they live in `.env.local` (git-ignored); on Netlify under
 Site configuration → Environment variables.
 
+## Git workflow
+
+- Never commit or push to main directly.
+- For each phase or task, create a branch from the latest main, named like
+  `phase-1-home`, `fix-cart-count`, `product-images`.
+- Commit on that branch with clear messages, run build + lint + typecheck, then push the branch
+  and open a pull request to main with `gh pr create`. The PR description lists what changed,
+  how to test it, and anything not matched or not done.
+- Never merge a PR, never use `gh pr merge`, never push to main. The owner reviews and merges.
+- Before starting the next task, ask the owner whether the previous PR has been merged, then
+  `git checkout main && git pull` and branch from there.
+
 ## Working style
 
 - One phase at a time from `PROMPTS.md`. Finish, run build + lint + typecheck, then commit with a
