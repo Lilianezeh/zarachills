@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
+import { isOutOfStock } from "@/lib/stock";
 import type { Bundle } from "@/lib/types";
 
 export default function AddBundleButton({ bundle }: { bundle: Bundle }) {
@@ -10,6 +11,7 @@ export default function AddBundleButton({ bundle }: { bundle: Bundle }) {
 
   return (
     <button
+      disabled={isOutOfStock(bundle)}
       onClick={() => {
         addItem({
           id: bundle.id,
@@ -21,9 +23,9 @@ export default function AddBundleButton({ bundle }: { bundle: Bundle }) {
         });
         router.push("/cart");
       }}
-      className="btn-primary w-full"
+      className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed"
     >
-      Add to Cart
+      {isOutOfStock(bundle) ? "Out of Stock" : "Add to Cart"}
     </button>
   );
 }

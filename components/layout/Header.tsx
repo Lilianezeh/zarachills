@@ -14,6 +14,7 @@ import {
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { useCart } from "@/lib/cart";
 import { NAV_LINKS } from "@/lib/site";
+import { useIsAdmin } from "@/lib/use-is-admin";
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -21,6 +22,9 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const { count, wishlist } = useCart();
+  const isAdmin = useIsAdmin();
+  // Signed-in admins also get an Admin item (desktop nav and mobile menu).
+  const navLinks = isAdmin ? [...NAV_LINKS, { label: "Admin", path: "/admin" }] : NAV_LINKS;
   const pathname = usePathname();
   const router = useRouter();
 
@@ -75,7 +79,7 @@ export default function Header() {
           </Link>
 
           <div className="hidden lg:flex items-center gap-1">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.path}
                 href={link.path}
@@ -167,7 +171,7 @@ export default function Header() {
           />
           <div className="absolute top-0 right-0 bottom-0 w-80 max-w-[85vw] bg-white dark:bg-dark-600 shadow-2xl animate-slide-in-right pt-20 pb-6 overflow-y-auto">
             <div className="flex flex-col gap-1 px-4">
-              {NAV_LINKS.map((link) => (
+              {navLinks.map((link) => (
                 <Link
                   key={link.path}
                   href={link.path}

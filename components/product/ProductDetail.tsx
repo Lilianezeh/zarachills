@@ -18,6 +18,7 @@ import {
 import ProductCard from "@/components/product/ProductCard";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
+import { isOutOfStock } from "@/lib/stock";
 import type { Product, ProductDetail as ProductDetailType } from "@/lib/types";
 
 const TABS = ["description", "ingredients", "nutrition", "benefits"] as const;
@@ -49,7 +50,10 @@ export default function ProductDetail({
     addRecentlyViewed(product.id);
   }, [product.id, addRecentlyViewed]);
 
+  const soldOut = isOutOfStock(product);
+
   const onAdd = () => {
+    if (soldOut) return;
     addItem(
       {
         id: product.id,
@@ -152,8 +156,14 @@ export default function ProductDetail({
                   <PlusIcon className="h-4 w-4" />
                 </button>
               </div>
-              <button onClick={onAdd} className={`flex-1 btn-primary ${added ? "!bg-primary-600" : ""}`}>
-                {added ? (
+              <button
+                onClick={onAdd}
+                disabled={soldOut}
+                className={`flex-1 btn-primary disabled:opacity-60 disabled:cursor-not-allowed ${added ? "!bg-primary-600" : ""}`}
+              >
+                {soldOut ? (
+                  "Out of Stock"
+                ) : added ? (
                   <>
                     <CheckIcon className="h-5 w-5" /> Added to Cart
                   </>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { HeartIcon, PlusIcon, ShoppingBagIcon, StarIcon } from "@/components/icons";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
+import { isOutOfStock } from "@/lib/stock";
 import type { Product } from "@/lib/types";
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -13,11 +14,13 @@ export default function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
   const [added, setAdded] = useState(false);
   const wishlisted = isWishlisted(product.id);
+  const soldOut = isOutOfStock(product);
   // `> 0` so a missing/zero compare price never renders a stray "0".
   const original = product.compare_at_price && product.compare_at_price > 0 ? product.compare_at_price : null;
 
   const onAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (soldOut) return;
     addItem({
       id: product.id,
       name: product.name,
@@ -48,6 +51,9 @@ export default function ProductCard({ product }: { product: Product }) {
           loading="lazy"
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
+        {soldOut && (
+          <span className="absolute bottom-3 left-3 badge bg-dark-600 text-white">Out of Stock</span>
+        )}
         {product.badge && (
           <span className="absolute top-3 left-3 badge bg-secondary-500 text-dark-600 dark:text-dark-100">
             {product.badge}
@@ -90,12 +96,13 @@ export default function ProductCard({ product }: { product: Product }) {
           </div>
           <button
             onClick={onAdd}
-            className={`p-2.5 rounded-full transition-all duration-300 ${
+            disabled={soldOut}
+            className={`p-2.5 rounded-full transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed ${
               added
                 ? "bg-primary-500 text-white scale-110"
                 : "bg-primary-50 text-primary-600 hover:bg-primary-500 hover:text-white"
             }`}
-            aria-label="Add to cart"
+            aria-label={soldOut ? "Out of stock" : "Add to cart"}
           >
             {added ? <ShoppingBagIcon className="h-4 w-4" /> : <PlusIcon className="h-4 w-4" />}
           </button>

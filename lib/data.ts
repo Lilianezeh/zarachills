@@ -5,9 +5,25 @@ import { createPublicClient } from "@/lib/supabase/public";
 import type { BlogPost, Bundle, BundleWithItems, Product, ProductDetail, Settings } from "@/lib/types";
 
 const PRODUCT_COLUMNS =
-  "id, slug, name, tagline, description, category, badge, goals, price, compare_at_price, image_url, sort_order";
+  "id, slug, name, tagline, description, category, badge, goals, price, compare_at_price, image_url, sort_order, stock";
 const BUNDLE_COLUMNS =
   "id, slug, name, description, badge, price, compare_at_price, image_url, sort_order";
+
+/**
+ * Adds `stock` to bundles (0 = out of stock). Read separately and forgiving on purpose: if
+ * supabase/phase-5a-admin.sql has not been run yet the column does not exist, and the shop must
+ * keep working (no bundle is then shown as out of stock).
+ */
+async function withBundleStock<T extends { id: string }>(bundles: T[]): Promise<(T & { stock: number | null })[]> {
+  if (bundles.length === 0) return [];
+  const { data, error } = await createPublicClient().from("bundles").select("id, stock");
+  if (error) {
+    console.warn(`bundle stock not available (run supabase/phase-5a-admin.sql): ${error.message}`);
+    return bundles.map((b) => ({ ...b, stock: null }));
+  }
+  const stock = new Map((data ?? []).map((r) => [r.id as string, (r.stock ?? null) as number | null]));
+  return bundles.map((b) => ({ ...b, stock: stock.get(b.id) ?? null }));
+}
 
 /** Single-row settings table (WhatsApp number, phone, email, homepage stats...). */
 export const getSettings = cache(async (): Promise<Settings | null> => {
@@ -47,7 +63,7 @@ export const getBundles = cache(async (limit?: number): Promise<Bundle[]> => {
   if (limit) query = query.limit(limit);
   const { data, error } = await query;
   if (error) throw new Error(`getBundles: ${error.message}`);
-  return data ?? [];
+  return withBundleStock(data ?? []);
 });
 
 /** All active products (blends and snacks) in display order, for /shop. */
@@ -101,13 +117,14 @@ export const getBundlesWithItems = cache(async (): Promise<BundleWithItems[]> =>
   type Row = Bundle & {
     bundle_items: { quantity: number; product: { name: string; sort_order: number } | null }[];
   };
-  return ((data ?? []) as unknown as Row[]).map(({ bundle_items, ...bundle }) => ({
+  const rows = ((data ?? []) as unknown as Row[]).map(({ bundle_items, ...bundle }) => ({
     ...bundle,
     includes: [...bundle_items]
       .filter((i) => i.product)
       .sort((a, b) => a.product!.sort_order - b.product!.sort_order)
       .map((i) => (i.quantity > 1 ? `${i.quantity}x ${i.product!.name}` : i.product!.name)),
   }));
+  return withBundleStock(rows);
 });
 
 const BLOG_COLUMNS = "id, slug, title, excerpt, body, cover_url, category, author, read_minutes, published_at";

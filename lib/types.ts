@@ -12,6 +12,8 @@ export type Product = {
   compare_at_price: number | null;
   image_url: string | null;
   sort_order: number;
+  /** 0 = out of stock, null = not tracked. */
+  stock?: number | null;
 };
 
 export type NutritionFact = { label: string; value: string };
@@ -38,6 +40,8 @@ export type Bundle = {
   compare_at_price: number | null;
   image_url: string | null;
   sort_order: number;
+  /** 0 = out of stock, null = not tracked. */
+  stock?: number | null;
 };
 
 export type SiteStats = {
