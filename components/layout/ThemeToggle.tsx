@@ -1,44 +1,65 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { Moon, Sun } from "lucide-react";
-import { THEME_STORAGE_KEY } from "@/lib/theme-script";
+import { useEffect, useRef, useState } from "react";
+import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
+import { type ThemeMode, useTheme } from "@/lib/theme";
 
-function subscribe(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class"],
-  });
-  return () => observer.disconnect();
-}
+const OPTIONS: { value: ThemeMode; label: string; icon: typeof SunIcon }[] = [
+  { value: "light", label: "Light", icon: SunIcon },
+  { value: "dark", label: "Dark", icon: MoonIcon },
+  { value: "system", label: "Device", icon: MonitorIcon },
+];
 
-const getSnapshot = () => document.documentElement.classList.contains("dark");
-const getServerSnapshot = () => false;
+/** Light / Dark / Device dropdown, same markup and classes as the old site. */
+export default function ThemeToggle() {
+  const { mode, setMode } = useTheme();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
-export default function ThemeToggle({ className = "" }: { className?: string }) {
-  const isDark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-
-  function toggle() {
-    const next = !isDark;
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
-    } catch {
-      /* storage unavailable (private mode): theme still applies for this visit */
-    }
-  }
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-current transition-colors hover:bg-primary-50 dark:border-dark-500 dark:hover:bg-dark-500 ${className}`}
-    >
-      {/* Both icons render; CSS picks one so SSR and first paint match the stored theme. */}
-      <Sun className="hidden h-5 w-5 dark:block" aria-hidden />
-      <Moon className="h-5 w-5 dark:hidden" aria-hidden />
-    </button>
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen(!open)}
+        className="p-2 rounded-full hover:bg-dark-600/5 dark:hover:bg-white/10 transition-colors"
+        aria-label="Toggle theme"
+      >
+        {/* Both icons render and CSS picks one, so the server HTML matches the stored theme. */}
+        <MoonIcon className="hidden dark:block h-5 w-5 text-secondary-400" />
+        <SunIcon className="dark:hidden h-5 w-5 text-primary-500" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-2 w-44 bg-white dark:bg-dark-600 rounded-2xl shadow-xl border border-gray-100 dark:border-dark-400 p-2 z-50 animate-scale-in origin-top-right">
+          <p className="px-3 py-1.5 text-xs font-medium text-dark-200 dark:text-dark-300 uppercase tracking-wider">
+            Appearance
+          </p>
+          {OPTIONS.map((o) => (
+            <button
+              key={o.value}
+              onClick={() => {
+                setMode(o.value);
+                setOpen(false);
+              }}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                mode === o.value
+                  ? "bg-primary-50 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400"
+                  : "text-dark-600 dark:text-dark-100 hover:bg-gray-50 dark:hover:bg-dark-500"
+              }`}
+            >
+              <o.icon className="h-4 w-4" />
+              {o.label}
+              {mode === o.value && <CheckIcon className="h-4 w-4 ml-auto" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

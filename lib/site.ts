@@ -1,0 +1,58 @@
+/**
+ * Static site facts that are not business values in the `settings` table.
+ * (Delivery fee, bank details, WhatsApp number, phone, email and homepage stats all come
+ * from `settings`; see lib/data.ts.)
+ */
+
+export const SOCIAL_LINKS = [
+  { label: "Instagram", url: "https://instagram.com/zarachillsorganicblends" },
+  { label: "Facebook", url: "https://www.facebook.com/share/1JLLiKgchL/" },
+  { label: "Twitter", url: "https://twitter.com/Zarachills001" },
+] as const;
+
+export const NAV_LINKS = [
+  { label: "Home", path: "/" },
+  { label: "Shop", path: "/shop" },
+  { label: "Find Your Blend", path: "/find-blend" },
+  { label: "Bundles", path: "/bundles" },
+  { label: "About", path: "/about" },
+  { label: "Blog", path: "/blog" },
+  { label: "Wholesale", path: "/wholesale" },
+  { label: "Contact", path: "/contact" },
+] as const;
+
+export const FOOTER_LINKS: Record<string, { label: string; path: string }[]> = {
+  Shop: [
+    { label: "All Products", path: "/shop" },
+    { label: "Fat Burn", path: "/shop?goal=fat-loss" },
+    { label: "Weight Gain", path: "/shop?goal=weight-gain" },
+    { label: "Energy", path: "/shop?goal=energy" },
+    { label: "Recovery", path: "/shop?goal=recovery" },
+    { label: "Hydration", path: "/shop?goal=hydration" },
+    { label: "Wellness", path: "/shop?goal=wellness" },
+  ],
+  Company: [
+    { label: "About Us", path: "/about" },
+    { label: "Find Your Blend", path: "/find-blend" },
+    { label: "Fitness Bundles", path: "/bundles" },
+    { label: "Blog", path: "/blog" },
+    { label: "Wholesale", path: "/wholesale" },
+    { label: "Contact", path: "/contact" },
+  ],
+  Support: [
+    { label: "My Account", path: "/account" },
+    { label: "Wishlist", path: "/wishlist" },
+    { label: "Cart", path: "/cart" },
+    { label: "Track Order", path: "/account" },
+    { label: "Admin", path: "/admin" },
+  ],
+};
+
+export const GOALS = [
+  { id: "fat-loss", label: "Fat Burn" },
+  { id: "weight-gain", label: "Weight Gain" },
+  { id: "energy", label: "Energy" },
+  { id: "recovery", label: "Recovery" },
+  { id: "hydration", label: "Hydration" },
+  { id: "wellness", label: "Wellness" },
+] as const;
