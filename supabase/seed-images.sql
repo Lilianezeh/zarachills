@@ -27,7 +27,7 @@ update bundles set image_url = 'https://pyvaqoxpunzkgobdpfhi.supabase.co/storage
 
 -- blog_posts
 update blog_posts set cover_url = 'https://pyvaqoxpunzkgobdpfhi.supabase.co/storage/v1/object/public/product-images/blog/science-behind-fat-burning-fruit-blends.jpg' where slug = 'science-behind-fat-burning-fruit-blends';
-update blog_posts set cover_url = 'https://pyvaqoxpunzkgobdpfhi.supabase.co/storage/v1/object/public/product-images/blog/hydration-101-water-alone-isnt-enough.jpg' where slug = 'hydration-101-water-alone-isnt-enough';
-update blog_posts set cover_url = 'https://pyvaqoxpunzkgobdpfhi.supabase.co/storage/v1/object/public/product-images/blog/building-muscle-the-natural-way.jpg' where slug = 'building-muscle-the-natural-way';
-update blog_posts set cover_url = 'https://pyvaqoxpunzkgobdpfhi.supabase.co/storage/v1/object/public/product-images/blog/organic-juice-blends-vs-sports-drinks.jpg' where slug = 'organic-juice-blends-vs-sports-drinks';
+update blog_posts set cover_url = 'https://pyvaqoxpunzkgobdpfhi.supabase.co/storage/v1/object/public/product-images/blog/hydration-101-why-water-alone-isnt-enough.jpg' where slug = 'hydration-101-why-water-alone-isnt-enough';
+update blog_posts set cover_url = 'https://pyvaqoxpunzkgobdpfhi.supabase.co/storage/v1/object/public/product-images/blog/building-muscle-natural-way-nigerian-athlete.jpg' where slug = 'building-muscle-natural-way-nigerian-athlete';
+update blog_posts set cover_url = 'https://pyvaqoxpunzkgobdpfhi.supabase.co/storage/v1/object/public/product-images/blog/5-reasons-organic-juice-outperforms-sports-drinks.jpg' where slug = '5-reasons-organic-juice-outperforms-sports-drinks';
 

@@ -2,7 +2,7 @@
 // build stops instead of prerendering an empty shop or a cached "not found".
 import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
-import type { Bundle, BundleWithItems, Product, ProductDetail, Settings } from "@/lib/types";
+import type { BlogPost, Bundle, BundleWithItems, Product, ProductDetail, Settings } from "@/lib/types";
 
 const PRODUCT_COLUMNS =
   "id, slug, name, tagline, description, category, badge, goals, price, compare_at_price, image_url, sort_order";
@@ -13,7 +13,7 @@ const BUNDLE_COLUMNS =
 export const getSettings = cache(async (): Promise<Settings | null> => {
   const { data, error } = await createPublicClient()
     .from("settings")
-    .select("whatsapp_number, phone, email, stats")
+    .select("whatsapp_number, phone, email, stats, delivery_states")
     .eq("id", 1)
     .maybeSingle();
   if (error) throw new Error(`getSettings: ${error.message}`);
@@ -108,4 +108,41 @@ export const getBundlesWithItems = cache(async (): Promise<BundleWithItems[]> =>
       .sort((a, b) => a.product!.sort_order - b.product!.sort_order)
       .map((i) => (i.quantity > 1 ? `${i.quantity}x ${i.product!.name}` : i.product!.name)),
   }));
+});
+
+const BLOG_COLUMNS = "id, slug, title, excerpt, body, cover_url, category, author, read_minutes, published_at";
+
+/** Published posts (published_at set and not in the future), newest first. Drafts have no date. */
+export const getBlogPosts = cache(async (): Promise<BlogPost[]> => {
+  const { data, error } = await createPublicClient()
+    .from("blog_posts")
+    .select(BLOG_COLUMNS)
+    .not("published_at", "is", null)
+    .lte("published_at", new Date().toISOString())
+    .order("published_at", { ascending: false });
+  if (error) throw new Error(`getBlogPosts: ${error.message}`);
+  return (data ?? []) as BlogPost[];
+});
+
+export const getBlogPostBySlug = cache(async (slug: string): Promise<BlogPost | null> => {
+  const { data, error } = await createPublicClient()
+    .from("blog_posts")
+    .select(BLOG_COLUMNS)
+    .eq("slug", slug)
+    .not("published_at", "is", null)
+    .lte("published_at", new Date().toISOString())
+    .maybeSingle();
+  if (error) throw new Error(`getBlogPostBySlug: ${error.message}`);
+  return data as BlogPost | null;
+});
+
+/** Delivery fee and pickup address, for the shipping page. */
+export const getShippingSettings = cache(async () => {
+  const { data, error } = await createPublicClient()
+    .from("settings")
+    .select("home_delivery_fee, pickup_address")
+    .eq("id", 1)
+    .maybeSingle();
+  if (error) throw new Error(`getShippingSettings: ${error.message}`);
+  return data as { home_delivery_fee: number; pickup_address: string | null } | null;
 });
