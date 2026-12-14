@@ -347,15 +347,19 @@ select b.id, p.id from bundles b join products p on
   (b.slug = 'muscle-gain-pack' and p.slug in ('mass-up','revive-plus')) or
   (b.slug = 'athlete-pack'     and p.slug in ('voltactive','revive-plus','aquafuel'));
 
-insert into blog_posts (slug, title, excerpt, category, read_minutes, featured, published_at) values
+insert into blog_posts (slug, title, excerpt, body, category, read_minutes, featured, published_at) values
 ('science-behind-fat-burning-fruit-blends','The Science Behind Fat-Burning Fruit Blends',
- 'Learn how specific fruit combinations create a synergistic fat-burning effect that can accelerate your weight loss journey.','Fitness',7,true,now()),
-('hydration-101-water-alone-isnt-enough','Hydration 101: Why Water Alone Isn''t Enough for Athletes',
- 'Understand the critical role of electrolytes and natural compounds in maintaining peak athletic performance and recovery.','Wellness',6,false,now()),
-('building-muscle-the-natural-way','Building Muscle the Natural Way: A Nigerian Athlete''s Guide',
- 'From nutrition timing to the best natural muscle-building blends, here''s everything Nigerian athletes need to know about gaining lean mass naturally.','Fitness',8,false,now()),
-('organic-juice-blends-vs-sports-drinks','5 Reasons Organic Juice Blends Outperform Sports Drinks',
- 'Discover why natural fruit blends deliver superior nutrition and performance benefits compared to commercial sports drinks loaded with artificial ingredients.','Nutrition',5,false,now());
+ 'Learn how specific fruit combinations create a synergistic fat-burning effect that can accelerate your weight loss journey.',
+ 'Fat loss is a complex metabolic process influenced by hormones, enzymes, and nutrient intake...','Fitness',7,true,'2026-06-26T12:00:00Z'),
+('hydration-101-why-water-alone-isnt-enough','Hydration 101: Why Water Alone Isn''t Enough for Athletes',
+ 'Understand the critical role of electrolytes and natural compounds in maintaining peak athletic performance and recovery.',
+ 'Proper hydration goes beyond simply drinking enough water...','Wellness',6,false,'2026-06-26T12:00:00Z'),
+('building-muscle-natural-way-nigerian-athlete','Building Muscle the Natural Way: A Nigerian Athlete''s Guide',
+ 'From nutrition timing to the best natural muscle-building blends, here''s everything Nigerian athletes need to know about gaining lean mass naturally.',
+ 'Muscle building requires a combination of training stimulus, adequate protein, and sufficient calories...','Fitness',8,false,'2026-06-26T12:00:00Z'),
+('5-reasons-organic-juice-outperforms-sports-drinks','5 Reasons Organic Juice Blends Outperform Sports Drinks',
+ 'Discover why natural fruit blends deliver superior nutrition and performance benefits compared to commercial sports drinks loaded with artificial ingredients.',
+ 'When it comes to fueling your workout and recovery, not all beverages are created equal...','Nutrition',5,false,'2026-06-26T12:00:00Z');
 
 -- After creating your own account through the site, make it admin:
 -- update profiles set is_admin = true where id = (select id from auth.users where email = 'you@zarachills.com');
