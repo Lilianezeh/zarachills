@@ -56,3 +56,6 @@ export const GOALS = [
   { id: "hydration", label: "Hydration" },
   { id: "wellness", label: "Wellness" },
 ] as const;
+
+/** Preferred delivery time slots (same as the old checkout). */
+export const DELIVERY_TIME_SLOTS = ["8:00 AM - 12:00 PM", "12:00 PM - 4:00 PM", "4:00 PM - 8:00 PM"] as const;

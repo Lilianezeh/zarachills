@@ -1,12 +1,14 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { applyPromoCode } from "@/app/actions/promo";
+import { type AppliedPromo, cartTotals } from "@/lib/pricing";
 
 /**
- * Cart + wishlist kept in localStorage (same keys as the old site so existing visitors keep
- * their items). Also keeps the recently viewed product ids (zarachills_recent, max 8).
- * Totals, promo codes and the cart page come with the cart/checkout phase; prices here are
- * display-only and the server recomputes everything at checkout.
+ * Cart + wishlist + recently viewed kept in localStorage (same keys as the old site:
+ * zarachills_cart, zarachills_wishlist, zarachills_recent). Prices here are DISPLAY ONLY:
+ * the server recomputes every price, the promo discount and the delivery fee at checkout.
+ * The applied promo code lives in memory (as on the old site) and is checked by a server action.
  */
 export type CartItem = {
   id: string;
@@ -20,9 +22,23 @@ export type CartItem = {
 
 type CartContextValue = {
   items: CartItem[];
+  /** False until localStorage has been read (avoids flashing an empty cart). */
+  ready: boolean;
   count: number;
+  subtotal: number;
+  discount: number;
+  total: number;
+  promo: AppliedPromo | null;
+  promoError: string | null;
   wishlist: string[];
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
+  removeItem: (id: string) => void;
+  updateQuantity: (id: string, quantity: number) => void;
+  clearCart: () => void;
+  /** Replace display prices with the server's (after a "prices changed" response). */
+  syncPrices: (prices: { id: string; price: number; name?: string }[]) => void;
+  applyPromo: (code: string) => Promise<void>;
+  removePromo: () => void;
   toggleWishlist: (id: string) => void;
   recentlyViewed: string[];
   addRecentlyViewed: (id: string) => void;
@@ -48,6 +64,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
+  const [promo, setPromo] = useState<AppliedPromo | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   // Load after mount so server and first client render match.
@@ -84,6 +102,51 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
+  const removeItem = useCallback((id: string) => setItems((prev) => prev.filter((i) => i.id !== id)), []);
+
+  const updateQuantity = useCallback((id: string, quantity: number) => {
+    if (quantity < 1) return;
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, quantity } : i)));
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setItems([]);
+    setPromo(null);
+    setPromoError(null);
+  }, []);
+
+  const syncPrices = useCallback((prices: { id: string; price: number; name?: string }[]) => {
+    setItems((prev) =>
+      prev.map((i) => {
+        const fresh = prices.find((p) => p.id === i.id);
+        return fresh ? { ...i, price: fresh.price, name: fresh.name ?? i.name } : i;
+      }),
+    );
+    setPromo(null);
+  }, []);
+
+  const applyPromo = useCallback(
+    async (code: string) => {
+      setPromoError(null);
+      const result = await applyPromoCode({
+        code,
+        items: items.map((i) => ({ id: i.id, type: i.type, quantity: i.quantity })),
+      });
+      if (result.ok) {
+        setPromo(result.promo);
+      } else {
+        setPromo(null);
+        setPromoError(result.message);
+      }
+    },
+    [items],
+  );
+
+  const removePromo = useCallback(() => {
+    setPromo(null);
+    setPromoError(null);
+  }, []);
+
   const toggleWishlist = useCallback((id: string) => {
     setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }, []);
@@ -92,19 +155,48 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setRecent((prev) => [id, ...prev.filter((x) => x !== id)].slice(0, 8));
   }, []);
 
-  const value = useMemo<CartContextValue>(
-    () => ({
+  const value = useMemo<CartContextValue>(() => {
+    const totals = cartTotals(
+      items.map((i) => ({ unit_price: i.price, quantity: i.quantity })),
+      promo,
+    );
+    return {
       items,
+      ready: loaded,
       count: items.reduce((sum, i) => sum + i.quantity, 0),
+      ...totals,
+      promo,
+      promoError,
       wishlist,
       addItem,
+      removeItem,
+      updateQuantity,
+      clearCart,
+      syncPrices,
+      applyPromo,
+      removePromo,
       toggleWishlist,
       recentlyViewed: recent,
       addRecentlyViewed,
       isWishlisted: (id: string) => wishlist.includes(id),
-    }),
-    [items, wishlist, recent, addItem, toggleWishlist, addRecentlyViewed],
-  );
+    };
+  }, [
+    items,
+    loaded,
+    promo,
+    promoError,
+    wishlist,
+    recent,
+    addItem,
+    removeItem,
+    updateQuantity,
+    clearCart,
+    syncPrices,
+    applyPromo,
+    removePromo,
+    toggleWishlist,
+    addRecentlyViewed,
+  ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
