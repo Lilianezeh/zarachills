@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRightIcon, HeartIcon } from "@/components/icons";
 import ProductCard from "@/components/product/ProductCard";
 import { useCart } from "@/lib/cart";
+import { summarizeRatings } from "@/lib/ratings";
 import { createClient } from "@/lib/supabase/client";
 import type { Product } from "@/lib/types";
 
@@ -29,9 +30,14 @@ export default function WishlistView() {
         }
         return;
       }
-      const { data } = await createClient().from("products").select(COLUMNS).in("id", wishlist).eq("is_active", true);
+      const db = createClient();
+      const [{ data }, { data: reviews }] = await Promise.all([
+        db.from("products").select(COLUMNS).in("id", wishlist).eq("is_active", true),
+        db.from("reviews").select("product_id, rating").eq("approved", true).in("product_id", wishlist),
+      ]);
       if (alive) {
-        setProducts((data ?? []) as Product[]);
+        const ratings = summarizeRatings(reviews ?? []);
+        setProducts(((data ?? []) as Product[]).map((p) => ({ ...p, rating: ratings.get(p.id) })));
         setLoading(false);
       }
     })();

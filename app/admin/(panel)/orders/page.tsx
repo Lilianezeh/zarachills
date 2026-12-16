@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import OrdersList from "@/components/admin/OrdersList";
-import { ORDER_STATUS, card, inputCls } from "@/components/admin/styles";
+import { ORDER_STATUS, btnGhost, card, inputCls } from "@/components/admin/styles";
+import { dateParam, dayRange } from "@/lib/admin/order-filters";
 import { searchTerm } from "@/lib/admin/text";
 import type { AdminOrder } from "@/lib/admin/types";
 import { requireAdminPage } from "@/lib/server/admin-auth";
@@ -19,6 +20,9 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const status = STATUSES.find((s) => s === one(sp.status)) as Status | undefined;
   const q = searchTerm(one(sp.q));
+  const from = dateParam(one(sp.from));
+  const to = dateParam(one(sp.to));
+  const { gte, lt } = dayRange(from, to);
   const page = Math.max(1, Number.parseInt(one(sp.page) ?? "1", 10) || 1);
 
   let query = db
@@ -30,11 +34,15 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (status) query = query.eq("status", status);
+  if (gte) query = query.gte("created_at", gte);
+  if (lt) query = query.lt("created_at", lt);
   if (q) query = query.or(`order_number.ilike.%${q}%,customer_name.ilike.%${q}%,customer_email.ilike.%${q}%`);
 
   const countFor = async (s?: Status) => {
     let c = db.from("orders").select("id", { count: "exact", head: true });
     if (s) c = c.eq("status", s);
+    if (gte) c = c.gte("created_at", gte);
+    if (lt) c = c.lt("created_at", lt);
     const { count } = await c;
     return count ?? 0;
   };
@@ -72,6 +80,8 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
     const s = "status" in over ? over.status : status;
     if (s) p.set("status", s);
     if (q) p.set("q", q);
+    if (from) p.set("from", from);
+    if (to) p.set("to", to);
     if (over.page && over.page > 1) p.set("page", String(over.page));
     const str = p.toString();
     return `/admin/orders${str ? `?${str}` : ""}`;
@@ -102,7 +112,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
         ))}
       </div>
 
-      <form action="/admin/orders" className={`${card} p-4 flex flex-wrap gap-3 items-center`}>
+      <form key={href({})} action="/admin/orders" className={`${card} p-4 flex flex-wrap gap-3 items-center`}>
         {status && <input type="hidden" name="status" value={status} />}
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
@@ -115,8 +125,20 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
             className={`${inputCls} pl-9`}
           />
         </div>
+        <label className="flex items-center gap-2 text-xs text-stone-400">
+          From
+          <input type="date" name="from" defaultValue={from} className={`${inputCls} w-auto`} />
+        </label>
+        <label className="flex items-center gap-2 text-xs text-stone-400">
+          To
+          <input type="date" name="to" defaultValue={to} className={`${inputCls} w-auto`} />
+        </label>
         <button className="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-sm font-medium transition-colors">Search</button>
-        {(q || status) && (
+        {/* Submits the same fields to the export route, so the file matches what is chosen here. */}
+        <button formAction="/admin/orders/export" className={btnGhost}>
+          <Download className="h-4 w-4" /> Export CSV
+        </button>
+        {(q || status || from || to) && (
           <Link href="/admin/orders" className="text-sm text-stone-500 hover:text-primary-600">
             Clear
           </Link>

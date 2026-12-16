@@ -238,11 +238,8 @@ create policy "public read published posts" on blog_posts for select
   using ((published_at is not null and published_at <= now()) or is_admin());
 create policy "public read settings" on settings for select using (true);
 
--- Anyone can submit forms and reviews (moderated)
-create policy "submit newsletter" on newsletter_subscribers for insert with check (true);
-create policy "submit wholesale" on wholesale_inquiries for insert with check (true);
-create policy "submit contact" on contact_messages for insert with check (true);
-create policy "submit review" on reviews for insert with check (approved = false);
+-- Forms and reviews are saved by server code with the service role (rate limited), so there are
+-- deliberately no public insert policies. See also phase-5b-extras.sql (rate_limits).
 
 -- Customers see their own data
 create policy "own profile" on profiles for select using (id = auth.uid() or is_admin());
@@ -270,6 +267,35 @@ create policy "admin settings" on settings for update using (is_admin()) with ch
 -- Orders and promo checks are created by a server route / edge function using the
 -- service-role key, which recomputes prices from the products table. Customers never
 -- insert orders or read promo_codes directly.
+
+-- ---------- Rate limiting ----------
+-- One row per counted attempt. `key` is "<form>:<hashed IP>"; raw IP addresses are not stored.
+create table if not exists rate_limits (
+  id bigint generated always as identity primary key,
+  key text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists rate_limits_key_created on rate_limits (key, created_at);
+create index if not exists rate_limits_created on rate_limits (created_at);
+alter table rate_limits enable row level security; -- no policies: server only
+
+-- Records an attempt and returns true, or returns false when the key is already at its limit.
+-- The advisory lock stops parallel requests from all slipping under the limit.
+create or replace function hit_rate_limit(p_key text, p_limit integer, p_window_seconds integer)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended(p_key, 0));
+  delete from rate_limits where created_at < now() - interval '1 day';
+  if (select count(*) from rate_limits
+        where key = p_key and created_at > now() - make_interval(secs => p_window_seconds)) >= p_limit then
+    return false;
+  end if;
+  insert into rate_limits (key) values (p_key);
+  return true;
+end; $$;
+
+revoke all on function hit_rate_limit(text, integer, integer) from public, anon, authenticated;
+grant execute on function hit_rate_limit(text, integer, integer) to service_role;
 
 -- ---------- Storage ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

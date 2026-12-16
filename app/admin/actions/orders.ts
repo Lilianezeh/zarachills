@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { type ActionResult, fail, ok } from "@/lib/admin/result";
 import { adminAction } from "@/lib/server/admin-auth";
+import { sendStatusEmail } from "@/lib/server/email";
 
 const id = z.string().uuid();
 const STATUSES = ["pending", "processing", "delivered", "cancelled"] as const;
@@ -17,9 +18,14 @@ export async function updateOrderStatus(orderId: string, status: string): Promis
       .from("orders")
       .update({ status: parsed.data.status, updated_at: new Date().toISOString() })
       .eq("id", parsed.data.id)
+      .neq("status", parsed.data.status) // only a real change emails the customer
       .select("id");
     if (error) return fail(error.message);
-    if (!data?.length) return fail("Order not found.");
+    if (data?.length) await sendStatusEmail(db, parsed.data.id);
+    else {
+      const { data: exists } = await db.from("orders").select("id").eq("id", parsed.data.id).maybeSingle();
+      if (!exists) return fail("Order not found.");
+    }
     revalidatePath("/admin", "layout");
     return ok();
   });

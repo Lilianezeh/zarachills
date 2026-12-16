@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, Package, Trash2 } from "lucide-react";
+import { ExternalLink, MessageCircle, Package, Trash2 } from "lucide-react";
 import { deleteOrder, getPaymentProofUrl, updateOrderStatus, updatePaymentStatus } from "@/app/admin/actions/orders";
 import { ORDER_STATUS, btnDanger, btnGhost, card } from "@/components/admin/styles";
 import { ConfirmDialog, Drawer, EmptyState, Spinner, useRun, useToast } from "@/components/admin/ui";
 import { formatNaira } from "@/lib/format";
+import { statusMessage } from "@/lib/order-status";
+import { toIntlPhone } from "@/lib/phone";
 import { type AdminOrder, PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL } from "@/lib/admin/types";
 
 const dateTime = (iso: string) =>
@@ -28,6 +30,7 @@ export default function OrdersList({ orders }: { orders: AdminOrder[] }) {
   const [confirm, setConfirm] = useState<AdminOrder | null>(null);
   const [proofLoading, setProofLoading] = useState(false);
   const open = orders.find((o) => o.id === openId) ?? null;
+  const whatsapp = open ? toIntlPhone(open.customer_phone) : null;
 
   const setStatus = (id: string, status: string) =>
     run(() => updateOrderStatus(id, status), { success: "Order status updated", then: () => router.refresh() });
@@ -129,6 +132,19 @@ export default function OrdersList({ orders }: { orders: AdminOrder[] }) {
                 </select>
               </label>
             </div>
+
+            {whatsapp ? (
+              <a
+                href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(statusMessage(open))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${btnGhost} w-full`}
+              >
+                <MessageCircle className="h-4 w-4" /> Message on WhatsApp
+              </a>
+            ) : (
+              <p className="text-xs text-stone-400">This phone number cannot be used for WhatsApp.</p>
+            )}
 
             <Section title="Customer">
               <Row k="Name" v={open.customer_name} />

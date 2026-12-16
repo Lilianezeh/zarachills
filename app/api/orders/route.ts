@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { OrderError, createOrder, orderInputSchema } from "@/lib/server/orders";
+import { allowAttempt } from "@/lib/server/rate-limit";
+import { TOO_MANY_ATTEMPTS } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +12,10 @@ export const dynamic = "force-dynamic";
  * inserted with the service-role key.
  */
 export async function POST(request: Request) {
+  if (!(await allowAttempt("order"))) {
+    return NextResponse.json({ error: TOO_MANY_ATTEMPTS }, { status: 429 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

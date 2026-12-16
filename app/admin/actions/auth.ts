@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 import { redirect } from "next/navigation";
+import { allowAttempt } from "@/lib/server/rate-limit";
+import { TOO_MANY_ATTEMPTS } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 const schema = z.object({
@@ -13,6 +15,7 @@ export type LoginState = { error?: string } | undefined;
 
 /** Email + password sign-in for /admin/login. Whether the user is an admin is checked afterwards, server-side. */
 export async function adminLogin(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  if (!(await allowAttempt("admin-login"))) return { error: TOO_MANY_ATTEMPTS };
   const parsed = schema.safeParse({ email: formData.get("email"), password: formData.get("password") });
   if (!parsed.success) return { error: "Enter your email and password." };
 

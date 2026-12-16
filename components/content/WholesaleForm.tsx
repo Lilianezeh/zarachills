@@ -21,6 +21,7 @@ const label = "block text-sm font-medium text-stone-700 dark:text-dark-100 mb-1"
 
 export default function WholesaleForm() {
   const [form, setForm] = useState(EMPTY);
+  const [error, setError] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
@@ -32,6 +33,7 @@ export default function WholesaleForm() {
     setStatus("loading");
     const result = await submitWholesale({ ...form, website } as Parameters<typeof submitWholesale>[0]);
     if (!result.ok) {
+      setError(result.message);
       setStatus("error");
       return;
     }
@@ -117,7 +119,7 @@ export default function WholesaleForm() {
             />
           </div>
           {status === "error" && (
-            <p className="text-red-500 text-sm">Something went wrong. Please try again or call us directly.</p>
+            <p role="alert" className="text-red-500 text-sm">{error}</p>
           )}
           <button type="submit" disabled={status === "loading"} className="btn-primary w-full">
             {status === "loading" ? "Sending..." : "Submit Inquiry"}

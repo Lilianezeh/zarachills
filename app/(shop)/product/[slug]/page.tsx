@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   if (!product) notFound();
   const related = await getRelatedProducts(product.id);
 
-  // Product structured data (SEO only, nothing visible). No aggregateRating: reviews are not real yet.
+  // Product structured data (SEO only, nothing visible). aggregateRating only when real reviews exist.
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -56,6 +56,13 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       price: product.price,
       availability: "https://schema.org/InStock",
     },
+    ...(product.rating && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: product.rating.average,
+        reviewCount: product.rating.count,
+      },
+    }),
   };
 
   return (
