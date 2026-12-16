@@ -62,6 +62,7 @@ create table bundles (
   price integer not null check (price >= 0),
   compare_at_price integer,
   image_url text,
+  stock integer,                               -- 0 = out of stock, null = not tracked
   is_active boolean not null default true,
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
@@ -168,6 +169,7 @@ create table addresses (
 create table newsletter_subscribers (
   id uuid primary key default gen_random_uuid(),
   email text unique not null,
+  handled boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -270,7 +272,8 @@ create policy "admin settings" on settings for update using (is_admin()) with ch
 -- insert orders or read promo_codes directly.
 
 -- ---------- Storage ----------
-insert into storage.buckets (id, name, public) values ('product-images', 'product-images', true)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('product-images', 'product-images', true, 5242880, array['image/png','image/jpeg','image/webp'])
   on conflict do nothing;
 insert into storage.buckets (id, name, public) values ('payment-proofs', 'payment-proofs', false)
   on conflict do nothing;

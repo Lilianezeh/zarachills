@@ -17,6 +17,7 @@ import {
 } from "@/components/icons";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
+import { isOutOfStock } from "@/lib/stock";
 import { type Activity, type Goal, QUESTIONS, recommendSlugs } from "@/lib/quiz";
 import type { Product } from "@/lib/types";
 
@@ -173,6 +174,7 @@ export default function Quiz({ blends }: { blends: Product[] }) {
                     <p className="text-sm text-dark-200 dark:text-dark-300 mb-3">{product.tagline}</p>
                     <p className="font-heading font-bold text-primary-600 mb-4">{formatNaira(product.price)}</p>
                     <button
+                      disabled={isOutOfStock(product)}
                       onClick={() => {
                         addItem({
                           id: product.id,
@@ -184,9 +186,9 @@ export default function Quiz({ blends }: { blends: Product[] }) {
                         });
                         router.push("/cart");
                       }}
-                      className="btn-primary w-full text-sm"
+                      className="btn-primary w-full text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                      Add to Cart
+                      {isOutOfStock(product) ? "Out of Stock" : "Add to Cart"}
                     </button>
                   </div>
                 </div>

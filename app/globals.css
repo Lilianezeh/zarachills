@@ -99,6 +99,21 @@
   --color-orange-500: #f97316;
   --color-orange-600: #ea580c;
 
+  /* Colours used by the admin screens (Tailwind v3 hex values) */
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-violet-50: #f5f3ff;
+  --color-violet-600: #7c3aed;
+  --color-pink-50: #fdf2f8;
+  --color-pink-600: #db2777;
+  --color-teal-50: #f0fdfa;
+  --color-teal-600: #0d9488;
+  --color-orange-50: #fff7ed;
+
   --font-sans: var(--font-inter), Inter, sans-serif;
   --font-heading: var(--font-poppins), Poppins, sans-serif;
   --font-body: var(--font-inter), Inter, sans-serif;

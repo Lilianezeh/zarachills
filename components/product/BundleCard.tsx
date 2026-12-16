@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { PackageIcon, ShoppingBagIcon } from "@/components/icons";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
+import { isOutOfStock } from "@/lib/stock";
 import type { BundleWithItems } from "@/lib/types";
 
 /** One card on /bundles (markup and classes from the old site). */
@@ -13,7 +14,10 @@ export default function BundleCard({ bundle, index }: { bundle: BundleWithItems;
   const compare = bundle.compare_at_price && bundle.compare_at_price > 0 ? bundle.compare_at_price : null;
   const saving = compare ? compare - bundle.price : 0;
 
+  const soldOut = isOutOfStock(bundle);
+
   const onAdd = () => {
+    if (soldOut) return;
     addItem({
       id: bundle.id,
       name: bundle.name,
@@ -69,8 +73,14 @@ export default function BundleCard({ bundle, index }: { bundle: BundleWithItems;
                 </>
               )}
             </div>
-            <button onClick={onAdd} className="btn-primary w-full">
-              <ShoppingBagIcon className="h-4 w-4" /> Add Bundle to Cart
+            <button onClick={onAdd} disabled={soldOut} className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed">
+              {soldOut ? (
+                "Out of Stock"
+              ) : (
+                <>
+                  <ShoppingBagIcon className="h-4 w-4" /> Add Bundle to Cart
+                </>
+              )}
             </button>
           </div>
         </div>
