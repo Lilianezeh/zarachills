@@ -22,6 +22,21 @@ export function discountInfo(price: number, compareAt: number | null | undefined
 /** What to store in `compare_at_price`. */
 export const compareAtFor = (original: number, price: number) => (original > price ? original : null);
 
+/** "Save 25%", "25% off", "-25%": typed percentages go stale when a price changes. */
+const TYPED_PERCENT = /^(save( up to)?\s*\d+(\.\d+)?\s*%(\s*off)?|\d+(\.\d+)?\s*%\s*off|-\s*\d+(\.\d+)?\s*%)$/i;
+
+/** The bundle label an admin chose ("Popular"); null when the badge should come from the prices. */
+export function customBadge(typed: string | null | undefined) {
+  const text = typed?.trim();
+  return text && !TYPED_PERCENT.test(text) ? text : null;
+}
+
+/** The badge to show on a bundle. */
+export function bundleBadge(typed: string | null | undefined, price: number, compareAt: number | null | undefined) {
+  const percent = discountInfo(price, compareAt)?.percent;
+  return customBadge(typed) ?? (percent ? `Save ${percent}%` : null);
+}
+
 export type PriceError = { field: "original" | "price"; message: string };
 
 const isNaira = (n: number) => Number.isInteger(n) && n > 0;

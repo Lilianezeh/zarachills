@@ -11,6 +11,7 @@ import { btnGhost, btnPrimary, card, inputCls } from "@/components/admin/styles"
 import { Field, Spinner, Switch, useRun } from "@/components/admin/ui";
 import { type PriceFields as Prices, loadPrices, savedPrices } from "@/lib/admin/price-fields";
 import { slugify } from "@/lib/admin/text";
+import { customBadge, discountInfo } from "@/lib/discount";
 
 export type BundleFormValues = {
   id: string | null;
@@ -56,6 +57,13 @@ export default function BundleForm({
   const set = <K extends keyof BundleFormValues>(k: K, val: BundleFormValues[K]) => setV((p) => ({ ...p, [k]: val }));
   const chosen = new Set(v.items.map((i) => i.product_id));
   const available = products.filter((p) => !chosen.has(p.id));
+  const percent = discountInfo(Number(v.prices.price), Number(v.prices.original))?.percent;
+  const badgeHint =
+    v.badge.trim() && !customBadge(v.badge)
+      ? "Typed percentages are not used: the shop works it out from the prices."
+      : percent
+        ? `Leave blank to show "Save ${percent}%" from the prices, or type e.g. "Popular".`
+        : 'e.g. "Popular". With a discount, blank shows "Save X%".';
   const nameOf = (id: string) => products.find((p) => p.id === id)?.name ?? "Unknown product";
 
   const submit = (e: React.FormEvent) => {
@@ -117,7 +125,7 @@ export default function BundleForm({
           <Field label="Description" className="sm:col-span-2">
             <textarea rows={3} value={v.description} maxLength={2000} onChange={(e) => set("description", e.target.value)} className={inputCls} />
           </Field>
-          <Field label="Badge" hint='e.g. "Save 25%", "Popular", "Best Value"'>
+          <Field label="Badge" hint={badgeHint}>
             <input value={v.badge} maxLength={40} onChange={(e) => set("badge", e.target.value)} className={inputCls} />
           </Field>
           <Field label="Sort order">

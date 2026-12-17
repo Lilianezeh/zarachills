@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BundleForm, { type BundleFormValues } from "@/components/admin/BundleForm";
 import { requireAdminPage } from "@/lib/server/admin-auth";
+import { customBadge } from "@/lib/discount";
 import { loadPrices } from "@/lib/admin/price-fields";
 
 export const metadata: Metadata = { title: "Edit bundle" };
@@ -25,7 +26,7 @@ export default async function EditBundlePage({ params }: PageProps<"/admin/bundl
     name: b.name,
     slug: b.slug,
     description: b.description ?? "",
-    badge: b.badge ?? "",
+    badge: customBadge(b.badge) ?? "",
     prices: loadPrices(b.price, b.compare_at_price),
     image_url: b.image_url ?? "",
     is_active: b.is_active,

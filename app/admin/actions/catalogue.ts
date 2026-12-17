@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { type ActionResult, fail, ok } from "@/lib/admin/result";
-import { compareAtFor, priceError } from "@/lib/discount";
+import { compareAtFor, customBadge, priceError } from "@/lib/discount";
 import { adminAction } from "@/lib/server/admin-auth";
 import { revalidateSite } from "@/lib/server/revalidate";
 
@@ -72,7 +72,8 @@ const productSchema = z.object({
 const bundleSchema = z.object({
   ...base,
   description: text(2000),
-  badge: text(40),
+  /** Blank, or a typed percentage, is stored as null: the shop then works out "Save X%". */
+  badge: z.string().max(40).transform(customBadge),
   items: z
     .array(z.object({ product_id: z.string().uuid(), quantity: z.number().int().min(1).max(20) }))
     .min(1, "Add at least one product to the bundle")

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compareAtFor, discountInfo, percentOff, priceError, priceFromPercent } from "./discount.ts";
+import { bundleBadge, compareAtFor, customBadge, discountInfo, percentOff, priceError, priceFromPercent } from "./discount.ts";
 
 test("selling price is original less the percent, rounded to whole naira", () => {
   assert.equal(priceFromPercent(4500, 20), 3600);
@@ -59,4 +59,27 @@ test("rejects more than 90% off", () => {
 test("saves the original as compare-at price only when there is a discount", () => {
   assert.equal(compareAtFor(4500, 3500), 4500);
   assert.equal(compareAtFor(4500, 4500), null);
+});
+
+test("a bundle with no label shows the saving, rounded like the product badges", () => {
+  assert.equal(bundleBadge(null, 6000, 8000), "Save 25%");
+  assert.equal(bundleBadge("  ", 3500, 4500), `Save ${discountInfo(3500, 4500)!.percent}%`); // 22
+  assert.equal(bundleBadge(null, 3500, null), null);
+  assert.equal(bundleBadge(null, 9999, 10000), null); // rounds to 0%
+});
+
+test("a typed percentage is replaced by the one from the prices", () => {
+  for (const typed of ["Save 25%", "save 40 % off", "Save up to 25%", "30% OFF", "-22%"]) {
+    assert.equal(customBadge(typed), null, typed);
+    assert.equal(bundleBadge(typed, 3500, 4500), "Save 22%", typed);
+  }
+  assert.equal(bundleBadge("Save 25%", 4500, null), null);
+});
+
+test("other labels are kept as typed", () => {
+  for (const typed of ["Popular", "Best Value", "100% Natural", "Save more"]) {
+    assert.equal(customBadge(typed), typed);
+    assert.equal(bundleBadge(typed, 3500, 4500), typed);
+  }
+  assert.equal(customBadge(" Popular "), "Popular");
 });

@@ -5,11 +5,17 @@ import { summarizeRatings } from "@/lib/ratings";
 import { fetchAll } from "@/lib/server/fetch-all";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { BlogPost, Bundle, BundleWithItems, Product, ProductDetail, Review, Settings } from "@/lib/types";
+import { bundleBadge } from "@/lib/discount";
 
 const PRODUCT_COLUMNS =
   "id, slug, name, tagline, description, category, badge, goals, price, compare_at_price, image_url, sort_order, stock";
 const BUNDLE_COLUMNS =
   "id, slug, name, description, badge, price, compare_at_price, image_url, sort_order";
+
+const withBadge = <T extends Pick<Bundle, "badge" | "price" | "compare_at_price">>(b: T): T => ({
+  ...b,
+  badge: bundleBadge(b.badge, b.price, b.compare_at_price),
+});
 
 /**
  * Adds `stock` to bundles (0 = out of stock). Read separately and forgiving on purpose: if
@@ -94,7 +100,7 @@ export const getBundles = cache(async (limit?: number): Promise<Bundle[]> => {
   if (limit) query = query.limit(limit);
   const { data, error } = await query;
   if (error) throw new Error(`getBundles: ${error.message}`);
-  return withBundleStock(data ?? []);
+  return withBundleStock((data ?? []).map(withBadge));
 });
 
 /** All active products (blends and snacks) in display order, for /shop. */
@@ -167,7 +173,7 @@ export const getBundlesWithItems = cache(async (): Promise<BundleWithItems[]> =>
       .sort((a, b) => a.product!.sort_order - b.product!.sort_order)
       .map((i) => (i.quantity > 1 ? `${i.quantity}x ${i.product!.name}` : i.product!.name)),
   }));
-  return withBundleStock(rows);
+  return withBundleStock(rows.map(withBadge));
 });
 
 const BLOG_COLUMNS = "id, slug, title, excerpt, body, cover_url, category, author, read_minutes, published_at";
