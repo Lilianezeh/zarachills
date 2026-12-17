@@ -46,6 +46,7 @@ create table products (
   benefits text[] not null default '{}',
   how_to_use text,
   barcode text,
+  nafdac_number text,
   stock integer,                               -- null = not tracked
   is_active boolean not null default true,
   sort_order integer not null default 0,

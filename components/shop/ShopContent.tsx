@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { SearchIcon, SlidersHorizontalIcon, XIcon } from "@/components/icons";
 import ProductCard from "@/components/product/ProductCard";
 import { GOALS } from "@/lib/site";
+import { useOverlay } from "@/lib/use-overlay";
 import type { Product } from "@/lib/types";
 
 type Sort = "featured" | "price-low" | "price-high" | "name";
@@ -52,6 +53,7 @@ function ShopView({
   const [sort, setSort] = useState<Sort>("featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const list = filterProducts(products, goal, q, sort);
+  const drawerRef = useOverlay<HTMLDivElement>(filtersOpen, () => setFiltersOpen(false));
 
   return (
     <div className="pt-20 min-h-screen">
@@ -111,12 +113,14 @@ function ShopView({
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search..."
+                aria-label="Search products"
                 className="pl-9 pr-4 py-2 rounded-full border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
               />
             </div>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
+              aria-label="Sort products"
               className="px-4 py-2 rounded-full border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 bg-white"
             >
               <option value="featured">Featured</option>
@@ -134,9 +138,13 @@ function ShopView({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search products..."
+            aria-label="Search products"
             className="w-full pl-9 pr-4 py-2.5 rounded-full border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
           />
         </div>
+
+        {/* For screen readers: keeps the heading order h1, h2, then the product names (h3). */}
+        <h2 className="sr-only">Products</h2>
 
         {list.length === 0 ? (
           <div className="text-center py-20">
@@ -144,8 +152,8 @@ function ShopView({
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-            {list.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {list.map((product, i) => (
+              <ProductCard key={product.id} product={product} eager={i < 2} />
             ))}
           </div>
         )}
@@ -154,10 +162,15 @@ function ShopView({
       {filtersOpen && (
         <div className="fixed inset-0 z-50">
           <div className="absolute inset-0 bg-dark-600/50 backdrop-blur-sm" onClick={() => setFiltersOpen(false)} />
-          <div className="absolute top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl animate-slide-in-left p-6 overflow-y-auto">
+          <div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filters"
+            className="absolute top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl animate-slide-in-left p-6 overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
               <h3 className="font-heading text-xl font-bold">Filters</h3>
-              <button onClick={() => setFiltersOpen(false)} className="p-2 rounded-full hover:bg-gray-100">
+              <button onClick={() => setFiltersOpen(false)} className="p-2 rounded-full hover:bg-gray-100" aria-label="Close filters">
                 <XIcon className="h-5 w-5" />
               </button>
             </div>

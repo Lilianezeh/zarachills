@@ -1,5 +1,6 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -185,10 +186,9 @@ function Orders({ orders }: { orders: AccountOrder[] }) {
               </div>
               <div className="flex gap-2 mb-4 overflow-x-auto scrollbar-hide">
                 {o.items.map((i) => (
-                  <div key={i.id} className="w-12 h-12 rounded-xl overflow-hidden bg-primary-50 shrink-0">
+                  <div key={i.id} className="relative w-12 h-12 rounded-xl overflow-hidden bg-primary-50 shrink-0">
                     {i.image_url && (
-                      // eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site
-                      <img src={i.image_url} alt={i.name} className="w-full h-full object-cover" />
+                      <SiteImage src={i.image_url} alt={i.name} fill sizes="64px" className="object-cover" />
                     )}
                   </div>
                 ))}
@@ -200,9 +200,10 @@ function Orders({ orders }: { orders: AccountOrder[] }) {
                   <span>·</span>
                   <span>{o.items.length} items</span>
                   <span>·</span>
-                  <Link href={o.link} className="text-primary-600 hover:text-primary-700 font-medium">
+                  {/* A full load on purpose: the link holds a secret token that analytics must never see. */}
+                  <a href={o.link} className="text-primary-600 hover:text-primary-700 font-medium">
                     Details
-                  </Link>
+                  </a>
                 </div>
                 <span className="font-heading font-bold text-primary-600">{formatNaira(o.total)}</span>
               </div>

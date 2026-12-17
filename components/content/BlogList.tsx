@@ -1,5 +1,6 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, CalendarIcon, ClockIcon } from "@/components/icons";
@@ -33,15 +34,20 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
         ))}
       </div>
 
+      {!featured && <p className="text-dark-200 text-lg text-center py-20">No articles yet. Check back soon.</p>}
+
       {featured && (
         <Link href={`/blog/${featured.slug}`} className="card card-hover cursor-pointer overflow-hidden mb-12 group block">
           <div className="grid md:grid-cols-2">
-            <div className="aspect-video md:aspect-auto overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-              <img
-                src={featured.cover_url || undefined}
+            <div className="relative aspect-video md:aspect-auto overflow-hidden">
+              <SiteImage
+                src={featured.cover_url}
                 alt={featured.title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                loading="eager"
+                fetchPriority="high"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
             </div>
             <div className="p-8 flex flex-col justify-center">
@@ -74,13 +80,13 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
             className="card card-hover cursor-pointer overflow-hidden group animate-fade-in-up block"
             style={{ animationDelay: `${i * 0.1}s` }}
           >
-            <div className="aspect-video overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-              <img
-                src={p.cover_url || undefined}
+            <div className="relative aspect-video overflow-hidden">
+              <SiteImage
+                src={p.cover_url}
                 alt={p.title}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-110"
               />
             </div>
             <div className="p-6">

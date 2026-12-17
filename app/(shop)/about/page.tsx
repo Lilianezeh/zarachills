@@ -1,3 +1,4 @@
+import SiteImage from "@/components/SiteImage";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CountUp from "@/components/home/CountUp";
@@ -87,8 +88,7 @@ export default async function AboutPage() {
     <div className="pt-20 min-h-screen">
       <section className="relative py-24 bg-dark-600 overflow-hidden">
         <div className="absolute inset-0 opacity-20">
-          {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-          <img src="/images/about-hero.png" alt="Zarachills lifestyle" className="w-full h-full object-cover" />
+          <SiteImage src="/images/about-hero.png" alt="" fill sizes="100vw" quality={60} loading="eager" className="object-cover" />
         </div>
         <div className="container-x relative z-10 text-center">
           <span className="badge bg-white/20 text-white mb-4">Our Story</span>
@@ -129,13 +129,8 @@ export default async function AboutPage() {
             </Link>
           </div>
           <div className="relative">
-            <div className="aspect-square rounded-3xl overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-              <img
-                src="/images/about-ingredients.jpg"
-                alt="Organic ingredients"
-                className="w-full h-full object-cover"
-              />
+            <div className="relative aspect-square rounded-3xl overflow-hidden">
+              <SiteImage src="/images/about-ingredients.jpg" alt="Organic ingredients" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
             </div>
             <div className="absolute -bottom-6 -left-6 glass rounded-2xl p-6 shadow-xl">
               <div className="flex items-center gap-3">

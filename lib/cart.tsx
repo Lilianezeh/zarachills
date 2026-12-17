@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { applyPromoCode } from "@/app/actions/promo";
+import { trackAddToCart } from "@/lib/analytics";
 import { type AppliedPromo, cartTotals } from "@/lib/pricing";
 
 /**
@@ -95,6 +96,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, wishlist, recent, loaded]);
 
   const addItem = useCallback((item: Omit<CartItem, "quantity">, quantity = 1) => {
+    trackAddToCart({ id: item.id, name: item.name, price: item.price, quantity });
     setItems((prev) =>
       prev.find((i) => i.id === item.id)
         ? prev.map((i) => (i.id === item.id ? { ...i, quantity: i.quantity + quantity } : i))

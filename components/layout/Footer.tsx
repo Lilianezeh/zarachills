@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- plain img, same as the old site */
+import SiteImage from "@/components/SiteImage";
 import Link from "next/link";
 import {
   FacebookIcon,
@@ -40,7 +40,7 @@ export default function Footer({ settings }: { settings: Settings | null }) {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 sm:gap-8 mb-10 md:mb-12">
           <div className="col-span-2 md:col-span-1 lg:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <img src="/images/logo.png" alt="Zarachills" className="h-12 w-12 object-contain" />
+              <SiteImage src="/images/logo.png" alt="" width={48} height={48} className="h-12 w-12 object-contain" />
               <span className="font-heading font-bold text-lg text-primary-400">Zarachills</span>
             </Link>
             <p className="text-white/60 text-sm mb-4 max-w-xs">

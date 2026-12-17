@@ -44,5 +44,8 @@ next-env.d.ts
 .env.local
 !.env.example
 
+# database backups (customer data: never commit)
+/backups/
+
 # old-site reference code (not shipped)
 /reference/

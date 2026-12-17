@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductDetail from "@/components/product/ProductDetail";
 import { getProductBySlug, getProductReviews, getProductSlugs, getRelatedProducts } from "@/lib/data";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 300;
 
 export async function generateStaticParams() {
   return (await getProductSlugs()).map((slug) => ({ slug }));
 }
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -51,7 +50,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
     brand: { "@type": "Brand", name: "Zarachills Organic Blends" },
     offers: {
       "@type": "Offer",
-      url: `${siteUrl}/product/${product.slug}`,
+      url: `${SITE_URL}/product/${product.slug}`,
       priceCurrency: "NGN",
       price: product.price,
       availability: "https://schema.org/InStock",

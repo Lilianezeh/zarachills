@@ -513,3 +513,13 @@
 .bg-gradient-to-br {
   --tw-gradient-position: to bottom right;
 }
+
+/* Keyboard focus ring. :focus-visible does not show for mouse or touch, so nothing changes there. */
+:where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+  outline: 2px solid #2e7d32;
+  outline-offset: 2px;
+}
+.dark :where(a, button, [role="button"], input, select, textarea, summary):focus-visible,
+:where(footer, .bg-dark-600) :where(a, button):focus-visible {
+  outline-color: #66bb6a;
+}

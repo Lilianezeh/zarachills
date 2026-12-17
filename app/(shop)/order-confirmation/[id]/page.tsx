@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: { absolute: "Order Confirmed | Zarachills" },
   description: "Your Zarachills order has been confirmed. Thank you for choosing functional nutrition.",
   robots: { index: false, follow: false },
+  // Keeps the token in this page's address out of the referrer of wherever the buyer goes next.
+  referrer: "strict-origin",
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

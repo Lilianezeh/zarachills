@@ -1,5 +1,6 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -107,9 +108,16 @@ export default function ProductDetail({
       <section className="container-x pb-12">
         <div className="grid md:grid-cols-2 gap-8 lg:gap-16">
           <div className="relative">
-            <div className="aspect-square rounded-3xl overflow-hidden bg-gradient-to-br from-primary-50 to-secondary-50">
-              {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-              <img src={product.image_url || ""} alt={product.name} className="w-full h-full object-cover" />
+            <div className="relative aspect-square rounded-3xl overflow-hidden bg-gradient-to-br from-primary-50 to-secondary-50">
+              <SiteImage
+                src={product.image_url}
+                alt={product.name}
+                fill
+                sizes="(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw"
+                loading="eager"
+                fetchPriority="high"
+                className="object-cover"
+              />
             </div>
             {product.badge && (
               <span className="absolute top-4 left-4 badge bg-secondary-500 text-dark-600 dark:text-black">
@@ -144,6 +152,11 @@ export default function ProductDetail({
               )}
             </div>
             <p className="text-dark-600 dark:text-white leading-relaxed mb-6">{product.description}</p>
+            {product.nafdac_number && (
+              <p className="text-sm text-dark-200 dark:text-dark-100 -mt-3 mb-6">
+                NAFDAC Reg. No: <span className="font-semibold">{product.nafdac_number}</span>
+              </p>
+            )}
 
             <div className="flex items-center gap-4 mb-6">
               <div className="flex items-center border-2 border-gray-200 rounded-full">
@@ -216,6 +229,7 @@ export default function ProductDetail({
             <button
               key={t}
               onClick={() => setTab(t)}
+              aria-pressed={tab === t}
               className={`px-6 py-3 font-medium capitalize whitespace-nowrap border-b-2 transition-colors ${
                 tab === t
                   ? "border-primary-500 text-primary-600"

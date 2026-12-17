@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- plain img, same as the old site */
+import SiteImage from "@/components/SiteImage";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CountUp from "@/components/home/CountUp";
@@ -112,7 +112,7 @@ export default async function Home() {
       {/* Hero */}
       <section className="relative min-h-screen flex items-center pt-20">
         <div className="absolute inset-0">
-          <img src="/images/hero.webp" alt="Athlete lifestyle" className="w-full h-full object-cover" />
+          <SiteImage src="/images/hero.webp" alt="Athlete lifestyle" fill sizes="100vw" quality={60} loading="eager" fetchPriority="high" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-dark-600/90 via-dark-600/70 to-dark-600/30" />
           <div className="absolute inset-0 bg-gradient-to-t from-dark-600/80 via-transparent to-transparent" />
         </div>
@@ -326,7 +326,7 @@ export default async function Home() {
                 </div>
                 <p className="text-dark-600 dark:text-dark-200 mb-6 leading-relaxed">&quot;{t.text}&quot;</p>
                 <div className="flex items-center gap-3">
-                  <img src={t.image} alt={t.name} className="w-12 h-12 rounded-full object-cover" />
+                  <SiteImage src={t.image} alt="" width={48} height={48} className="w-12 h-12 rounded-full object-cover" />
                   <div>
                     <p className="font-heading font-semibold text-dark-600">{t.name}</p>
                     <p className="text-sm text-dark-200">{t.role}</p>
@@ -360,11 +360,12 @@ export default async function Home() {
                   <div key={bundle.id} className="card overflow-hidden group">
                     <div className="grid sm:grid-cols-2">
                       <div className="relative aspect-square sm:aspect-auto overflow-hidden bg-gradient-to-br from-primary-50 to-secondary-50">
-                        <img
-                          src={bundle.image_url || ""}
+                        <SiteImage
+                          src={bundle.image_url}
                           alt={bundle.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                          fill
+                          sizes="(min-width: 768px) 25vw, (min-width: 640px) 50vw, 100vw"
+                          className="object-cover transition-transform duration-700 group-hover:scale-110"
                         />
                         {bundle.badge && (
                           <span className="absolute top-4 left-4 badge bg-secondary-500 text-dark-600">
@@ -408,7 +409,6 @@ export default async function Home() {
           </div>
         </section>
       )}
-
       {/* CTA band */}
       <section className="py-20 bg-gradient-to-br from-primary-500 to-primary-700">
         <div className="container-x text-center">

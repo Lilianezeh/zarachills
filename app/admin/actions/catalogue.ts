@@ -66,6 +66,7 @@ const productSchema = z.object({
     .max(14)
     .regex(/^(\d{8,14})?$/, "Barcode must be 8–14 digits (EAN or UPC)")
     .transform((v) => v || null),
+  nafdac_number: text(40),
 }).superRefine(checkPrices);
 
 const bundleSchema = z.object({
@@ -102,17 +103,27 @@ export async function saveProduct(input: ProductInput): Promise<ActionResult<{ i
   };
 
   return adminAction(async (db) => {
-    if (id) {
-      const { data, error } = await db.from("products").update(row).eq("id", id).select("id");
-      if (error) return fail(dbMessage(error));
-      if (!data?.length) return fail("Product not found.");
-      revalidateSite();
-      return ok({ id });
+    const write = async (values: Partial<typeof row>) => {
+      if (id) {
+        const { data, error } = await db.from("products").update(values).eq("id", id).select("id");
+        return { error, id: data?.length ? id : null };
+      }
+      const { data, error } = await db.from("products").insert(values).select("id").single();
+      return { error, id: (data?.id as string | undefined) ?? null };
+    };
+
+    let result = await write(row);
+    // Before supabase/phase-6-nafdac.sql is run the column does not exist: saving must still work.
+    if (result.error?.message.includes("nafdac_number")) {
+      if (row.nafdac_number) return fail("Run supabase/phase-6-nafdac.sql in Supabase before adding a NAFDAC number.");
+      const { nafdac_number, ...rest } = row;
+      void nafdac_number;
+      result = await write(rest);
     }
-    const { data, error } = await db.from("products").insert(row).select("id").single();
-    if (error) return fail(dbMessage(error));
+    if (result.error) return fail(dbMessage(result.error));
+    if (!result.id) return fail("Product not found.");
     revalidateSite();
-    return ok({ id: data.id as string });
+    return ok({ id: result.id });
   });
 }
 
