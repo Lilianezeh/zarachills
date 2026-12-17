@@ -11,6 +11,7 @@ Next.js + Supabase site on Netlify.
 | `supabase/schema.sql` | Tables, security rules, storage buckets, seed data |
 | `netlify.toml` | Netlify build settings |
 | `.env.example` | Keys to fill in |
+| `scripts/backup.mjs` | Weekly database export (see "Weekly backup") |
 
 ## Steps
 
@@ -38,3 +39,30 @@ or upload through the admin once phase 5 is done.
 
 Pickup store address · whether the promo codes WELCOME10, ZARA20, FIRSTORDER are real ·
 which awards and lab tests can be named · NAFDAC number · real customer count and reviews.
+
+## Weekly backup
+
+`scripts/backup.mjs` saves every database table as JSON in `backups/<date>_<time>/` (UTC).
+Run it once a week from a computer that has this project and `.env.local` (with
+`NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`):
+
+```bash
+npm install          # first time only
+node scripts/backup.mjs
+```
+
+It ends with `Backup complete`; if a table fails it says `FAILED` and exits with an error.
+
+To run it automatically every Monday at 9:00 (macOS/Linux, the computer must be on), run
+`crontab -e` and add, with your own folder and the path printed by `which node`:
+
+```
+0 9 * * 1 cd /path/to/zarachills && /usr/bin/node scripts/backup.mjs >> backup.log 2>&1
+```
+
+On Windows use Task Scheduler with the same command.
+
+- The files contain customer names, emails, phone numbers and addresses. `backups/` is ignored by
+  git. Copy each backup to a private, encrypted place and delete old ones you no longer need.
+- **Not included:** login accounts (Supabase Auth) and uploaded files (product images, payment
+  proofs in Storage). Supabase's own database backups depend on your plan.
