@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRightIcon, CheckIcon, ClockIcon, CopyIcon, PackageIcon, TruckIcon } from "@/components/icons";
+import { ArrowRightIcon, CheckIcon, ClockIcon, CopyIcon } from "@/components/icons";
+import StatusTracker from "@/components/checkout/StatusTracker";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
 
@@ -38,12 +39,6 @@ export default function OrderConfirmationView({ order }: { order: ConfirmedOrder
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const steps = [
-    { icon: CheckIcon, label: "Confirmed", active: true },
-    { icon: PackageIcon, label: "Processing", active: false },
-    { icon: TruckIcon, label: "Delivered", active: false },
-  ];
-
   return (
     <div className="pt-20 min-h-screen container-x py-12 max-w-2xl bg-gradient-to-b from-primary-50/20 to-white dark:from-dark-600 dark:to-dark-700">
       <div className="text-center mb-12">
@@ -65,27 +60,7 @@ export default function OrderConfirmationView({ order }: { order: ConfirmedOrder
         </div>
       </div>
 
-      <div className="card p-8 mb-8">
-        <h2 className="font-heading text-xl font-bold text-dark-600 mb-6">Order Status</h2>
-        <div className="flex items-center justify-between relative">
-          <div className="absolute top-6 left-0 right-0 h-0.5 bg-gray-100" />
-          <div className="absolute top-6 left-0 h-0.5 bg-primary-500 transition-all" style={{ width: "33%" }} />
-          {steps.map((step) => (
-            <div key={step.label} className="relative flex flex-col items-center gap-2 z-10">
-              <div
-                className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                  step.active ? "bg-primary-500 text-white" : "bg-gray-100 text-dark-200"
-                }`}
-              >
-                <step.icon className="h-5 w-5" />
-              </div>
-              <span className={`text-sm font-medium ${step.active ? "text-primary-600" : "text-dark-200"}`}>
-                {step.label}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <StatusTracker status="pending" />
 
       <div className="card p-8 mb-8">
         <h2 className="font-heading text-xl font-bold text-dark-600 mb-6">Order Details</h2>

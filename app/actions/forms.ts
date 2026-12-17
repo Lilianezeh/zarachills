@@ -3,6 +3,8 @@
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendFormAlert } from "@/lib/server/notify";
+import { allowAttempt } from "@/lib/server/rate-limit";
+import { TOO_MANY_ATTEMPTS } from "@/lib/site";
 
 export type FormResult = { ok: true; already?: boolean } | { ok: false; message: string };
 
@@ -55,6 +57,7 @@ const WHOLESALE_ERROR = "Something went wrong. Please try again or call us direc
 const CONTACT_ERROR = "Something went wrong. Please try again.";
 
 export async function submitWholesale(input: z.input<typeof wholesaleSchema>): Promise<FormResult> {
+  if (!(await allowAttempt("wholesale"))) return { ok: false, message: TOO_MANY_ATTEMPTS };
   const parsed = wholesaleSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: WHOLESALE_ERROR };
   const { website, ...data } = parsed.data;
@@ -82,6 +85,7 @@ export async function submitWholesale(input: z.input<typeof wholesaleSchema>): P
 }
 
 export async function submitContact(input: z.input<typeof contactSchema>): Promise<FormResult> {
+  if (!(await allowAttempt("contact"))) return { ok: false, message: TOO_MANY_ATTEMPTS };
   const parsed = contactSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: CONTACT_ERROR };
   const { website, ...data } = parsed.data;
@@ -106,6 +110,7 @@ export async function submitContact(input: z.input<typeof contactSchema>): Promi
 }
 
 export async function subscribeNewsletter(input: z.input<typeof newsletterSchema>): Promise<FormResult> {
+  if (!(await allowAttempt("newsletter"))) return { ok: false, message: TOO_MANY_ATTEMPTS };
   const parsed = newsletterSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "Please enter a valid email address." };
   if (parsed.data.website) return { ok: true };

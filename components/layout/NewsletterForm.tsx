@@ -7,6 +7,7 @@ import { subscribeNewsletter } from "@/app/actions/forms";
 /** The one newsletter block on the site (lives in the footer). Inserts into newsletter_subscribers. */
 export default function NewsletterForm() {
   const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
   const [website, setWebsite] = useState(""); // honeypot: real visitors never fill this
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "already" | "error">("idle");
 
@@ -16,6 +17,7 @@ export default function NewsletterForm() {
     setStatus("loading");
     const result = await subscribeNewsletter({ email, website });
     if (!result.ok) {
+      setError(result.message);
       setStatus("error");
       return;
     }
@@ -62,7 +64,7 @@ export default function NewsletterForm() {
         </p>
       )}
       {status === "error" && (
-        <p className="text-red-400 text-sm md:col-span-2 -mt-4">Something went wrong. Please try again.</p>
+        <p className="text-red-400 text-sm md:col-span-2 -mt-4">{error}</p>
       )}
     </>
   );

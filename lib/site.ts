@@ -43,7 +43,7 @@ export const FOOTER_LINKS: Record<string, { label: string; path: string }[]> = {
     { label: "My Account", path: "/account" },
     { label: "Wishlist", path: "/wishlist" },
     { label: "Cart", path: "/cart" },
-    { label: "Track Order", path: "/account" },
+    { label: "Track Order", path: "/track-order" },
     { label: "Admin", path: "/admin" },
   ],
 };
@@ -66,5 +66,8 @@ export const BUSINESS_HOURS = [
   { days: "Saturday", hours: "9:00 AM - 4:00 PM" },
   { days: "Sunday", hours: "Closed" },
 ] as const;
+
+/** Shown by every rate-limited form. */
+export const TOO_MANY_ATTEMPTS = "Too many attempts, try again shortly.";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");

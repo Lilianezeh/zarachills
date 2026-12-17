@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { formatNaira } from "@/lib/format";
+import { type OrderStatus, statusMessage } from "@/lib/order-status";
 import { orderConfirmationPath } from "@/lib/server/order-token";
 
 type OrderRow = {
@@ -133,5 +134,35 @@ export async function sendOrderEmails(admin: SupabaseClient, orderId: string): P
     }
   } catch (e) {
     console.error("sendOrderEmails:", e);
+  }
+}
+
+/** Tells the customer their order status changed. Skips quietly without a Resend key; never throws. */
+export async function sendStatusEmail(admin: SupabaseClient, orderId: string): Promise<void> {
+  try {
+    const key = process.env.RESEND_API_KEY;
+    if (!key) return;
+    const { data: o } = await admin
+      .from("orders")
+      .select("order_number, status, customer_name, customer_email, delivery_type")
+      .eq("id", orderId)
+      .single();
+    if (!o) return;
+
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+    const message = statusMessage({ ...o, status: o.status as OrderStatus });
+    const { error } = await new Resend(key).emails.send({
+      from: process.env.EMAIL_FROM || "Zarachills Organic Blends <onboarding@resend.dev>",
+      to: o.customer_email,
+      subject: `Update on your Zarachills order ${o.order_number}`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#121212">
+      <h2 style="color:#2e7d32">Order ${esc(o.order_number)}</h2>
+      <p>${esc(message)}</p>
+      ${siteUrl ? `<p><a href="${siteUrl}/track-order" style="color:#2e7d32">Track your order</a></p>` : ""}
+      <p style="color:#757575;font-size:12px">Zarachills Organic Blends</p></div>`,
+    });
+    if (error) console.error("status email failed:", error.message);
+  } catch (e) {
+    console.error("sendStatusEmail:", e);
   }
 }

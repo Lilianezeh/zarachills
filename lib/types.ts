@@ -1,3 +1,5 @@
+import type { RatingSummary } from "@/lib/ratings";
+
 /** Row shapes for the tables the public pages read (see supabase/schema.sql). */
 export type Product = {
   id: string;
@@ -14,6 +16,18 @@ export type Product = {
   sort_order: number;
   /** 0 = out of stock, null = not tracked. */
   stock?: number | null;
+  /** From approved reviews; absent when there are none. */
+  rating?: RatingSummary;
+};
+
+/** An approved review as shown on the product page. */
+export type Review = {
+  id: string;
+  name: string;
+  location: string | null;
+  rating: number;
+  body: string | null;
+  created_at: string;
 };
 
 export type NutritionFact = { label: string; value: string };

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { requestPasswordReset, signIn, signUp } from "@/app/actions/auth";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "signin" | "signup" | "forgot" | "reset";
@@ -30,9 +31,6 @@ export default function AuthForm({ initialMode = "signin", authError = false }: 
     e.preventDefault();
     setError(null);
     setNotice(null);
-    const supabase = createClient();
-    const origin = window.location.origin;
-
     if ((mode === "signup" || mode === "reset") && password.length < MIN_PASSWORD) {
       return setError(`Password must be at least ${MIN_PASSWORD} characters.`);
     }
@@ -41,31 +39,23 @@ export default function AuthForm({ initialMode = "signin", authError = false }: 
     setBusy(true);
     try {
       if (mode === "signin") {
-        const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (err) return setError("Incorrect email or password.");
-        router.refresh();
+        const res = await signIn({ email, password });
+        if (!res.ok) return setError(res.message);
+        // Full load on purpose: the browser's Supabase client (header "Admin" link) must pick up the new cookies.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/account");
       } else if (mode === "signup") {
-        const { data, error: err } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            data: { full_name: name.trim() },
-            emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/account")}`,
-          },
-        });
-        if (err) return setError(err.message);
-        // No session yet = email confirmation is on. An empty identities list = the address already has an account.
-        if (data.user && data.user.identities?.length === 0) return setError("An account with this email already exists. Sign in instead.");
-        if (data.session) router.refresh();
+        const res = await signUp({ email, password, name });
+        if (!res.ok) return setError(res.message);
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full load, as above
+        if (res.data?.signedIn) window.location.assign("/account");
         else setNotice("Account created. Check your email and click the link to confirm it, then sign in. Orders you placed as a guest with this email will appear here.");
       } else if (mode === "forgot") {
-        const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/account?reset=1")}`,
-        });
-        if (err) return setError(err.message);
+        const res = await requestPasswordReset(email);
+        if (!res.ok) return setError(res.message);
         setNotice("If an account exists for that email, a reset link is on its way.");
       } else {
-        const { error: err } = await supabase.auth.updateUser({ password });
+        const { error: err } = await createClient().auth.updateUser({ password });
         if (err) return setError(err.message);
         router.replace("/account");
         router.refresh();

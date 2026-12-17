@@ -1,8 +1,10 @@
 // Data errors throw on purpose: during ISR a failed refresh keeps the last good page, and a failed
 // build stops instead of prerendering an empty shop or a cached "not found".
 import { cache } from "react";
+import { summarizeRatings } from "@/lib/ratings";
+import { fetchAll } from "@/lib/server/fetch-all";
 import { createPublicClient } from "@/lib/supabase/public";
-import type { BlogPost, Bundle, BundleWithItems, Product, ProductDetail, Settings } from "@/lib/types";
+import type { BlogPost, Bundle, BundleWithItems, Product, ProductDetail, Review, Settings } from "@/lib/types";
 
 const PRODUCT_COLUMNS =
   "id, slug, name, tagline, description, category, badge, goals, price, compare_at_price, image_url, sort_order, stock";
@@ -24,6 +26,35 @@ async function withBundleStock<T extends { id: string }>(bundles: T[]): Promise<
   const stock = new Map((data ?? []).map((r) => [r.id as string, (r.stock ?? null) as number | null]));
   return bundles.map((b) => ({ ...b, stock: stock.get(b.id) ?? null }));
 }
+
+/** Average and count of approved reviews per product. */
+const getRatings = cache(async () => {
+  const db = createPublicClient();
+  const rows = await fetchAll<{ product_id: string; rating: number }>((from, to) =>
+    db.from("reviews").select("product_id, rating").eq("approved", true).order("id").range(from, to),
+  );
+  return summarizeRatings(rows);
+});
+
+async function withRatings<T extends { id: string }>(products: T[]) {
+  const ratings = await getRatings();
+  return products.map((p) => ({ ...p, rating: ratings.get(p.id) }));
+}
+
+/** One product's approved reviews, newest first. */
+export const getProductReviews = cache(async (productId: string): Promise<Review[]> => {
+  const db = createPublicClient();
+  return fetchAll<Review>((from, to) =>
+    db
+      .from("reviews")
+      .select("id, name, location, rating, body, created_at")
+      .eq("product_id", productId)
+      .eq("approved", true)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+});
 
 /** Single-row settings table (WhatsApp number, phone, email, homepage stats...). */
 export const getSettings = cache(async (): Promise<Settings | null> => {
@@ -51,7 +82,7 @@ export const getFeaturedBlends = cache(async (): Promise<Product[]> => {
     .order("sort_order")
     .limit(6);
   if (error) throw new Error(`getFeaturedBlends: ${error.message}`);
-  return data ?? [];
+  return withRatings(data ?? []);
 });
 
 export const getBundles = cache(async (limit?: number): Promise<Bundle[]> => {
@@ -74,7 +105,7 @@ export const getAllProducts = cache(async (): Promise<Product[]> => {
     .eq("is_active", true)
     .order("sort_order");
   if (error) throw new Error(`getAllProducts: ${error.message}`);
-  return data ?? [];
+  return withRatings(data ?? []);
 });
 
 /** The six blends (used by the quiz to resolve recommended slugs). */
@@ -97,7 +128,8 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
     .eq("is_active", true)
     .maybeSingle();
   if (error) throw new Error(`getProductBySlug: ${error.message}`);
-  return data as ProductDetail | null;
+  if (!data) return null;
+  return (await withRatings([data as ProductDetail]))[0];
 });
 
 /** "You May Also Like": the first 4 other products, as on the old site. */

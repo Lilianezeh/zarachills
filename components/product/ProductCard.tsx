@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { HeartIcon, PlusIcon, ShoppingBagIcon, StarIcon } from "@/components/icons";
+import { HeartIcon, PlusIcon, ShoppingBagIcon } from "@/components/icons";
+import RatingStars from "@/components/product/RatingStars";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
 import { isOutOfStock } from "@/lib/stock";
@@ -75,12 +76,15 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
       </div>
       <div className="p-4 flex flex-col flex-1">
-        <div className="flex items-center gap-1 mb-1">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <StarIcon key={i} className="h-3 w-3 fill-secondary-500 text-secondary-500" />
-          ))}
-          <span className="text-xs text-dark-200 dark:text-dark-300 ml-1">(48)</span>
-        </div>
+        {product.rating && (
+          <div className="flex items-center gap-1 mb-1">
+            <RatingStars rating={product.rating} starClass="h-3 w-3">
+              <span className="text-xs text-dark-200 dark:text-dark-300 ml-1">
+                {product.rating.average.toFixed(1)} ({product.rating.count})
+              </span>
+            </RatingStars>
+          </div>
+        )}
         <h3 className="font-heading font-semibold text-dark-600 dark:text-white group-hover:text-primary-600 transition-colors">
           <Link href={`/product/${product.slug}`} onClick={(e) => e.stopPropagation()}>
             {product.name}

@@ -12,14 +12,16 @@ import {
   Share2Icon,
   ShieldCheckIcon,
   ShoppingBagIcon,
-  StarIcon,
   TruckIcon,
 } from "@/components/icons";
 import ProductCard from "@/components/product/ProductCard";
+import ProductReviews from "@/components/product/ProductReviews";
+import RatingStars from "@/components/product/RatingStars";
+import ReviewForm from "@/components/product/ReviewForm";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
 import { isOutOfStock } from "@/lib/stock";
-import type { Product, ProductDetail as ProductDetailType } from "@/lib/types";
+import type { Product, ProductDetail as ProductDetailType, Review } from "@/lib/types";
 
 const TABS = ["description", "ingredients", "nutrition", "benefits"] as const;
 type Tab = (typeof TABS)[number];
@@ -33,9 +35,11 @@ const TRUST = [
 export default function ProductDetail({
   product,
   related,
+  reviews,
 }: {
   product: ProductDetailType;
   related: Product[];
+  reviews: Review[];
 }) {
   const { addItem, toggleWishlist, isWishlisted, addRecentlyViewed } = useCart();
   const [qty, setQty] = useState(1);
@@ -120,12 +124,15 @@ export default function ProductDetail({
           </div>
 
           <div className="flex flex-col">
-            <div className="flex items-center gap-1 mb-2">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <StarIcon key={i} className="h-4 w-4 fill-secondary-500 text-secondary-500" />
-              ))}
-              <span className="text-sm text-dark-200 dark:text-white ml-2">(48 reviews)</span>
-            </div>
+            {product.rating && (
+              <div className="flex items-center gap-1 mb-2">
+                <RatingStars rating={product.rating} starClass="h-4 w-4">
+                  <span className="text-sm text-dark-200 dark:text-white ml-2">
+                    {product.rating.average.toFixed(1)} ({product.rating.count} {product.rating.count === 1 ? "review" : "reviews"})
+                  </span>
+                </RatingStars>
+              </div>
+            )}
             <h1 className="font-heading text-3xl md:text-4xl font-bold text-dark-600 dark:text-white mb-2">
               {product.name}
             </h1>
@@ -256,6 +263,12 @@ export default function ProductDetail({
             </ul>
           )}
         </div>
+      </section>
+
+      <ProductReviews key={product.id} reviews={reviews} />
+
+      <section className="container-x pb-16">
+        <ReviewForm key={product.id} productId={product.id} />
       </section>
 
       {related.length > 0 && (
