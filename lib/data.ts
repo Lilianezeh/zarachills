@@ -4,7 +4,7 @@ import { cache } from "react";
 import { summarizeRatings } from "@/lib/ratings";
 import { fetchAll } from "@/lib/server/fetch-all";
 import { createPublicClient } from "@/lib/supabase/public";
-import type { BlogPost, Bundle, BundleWithItems, Product, ProductDetail, Settings } from "@/lib/types";
+import type { BlogPost, Bundle, BundleWithItems, Product, ProductDetail, Review, Settings } from "@/lib/types";
 
 const PRODUCT_COLUMNS =
   "id, slug, name, tagline, description, category, badge, goals, price, compare_at_price, image_url, sort_order, stock";
@@ -40,6 +40,21 @@ async function withRatings<T extends { id: string }>(products: T[]) {
   const ratings = await getRatings();
   return products.map((p) => ({ ...p, rating: ratings.get(p.id) }));
 }
+
+/** One product's approved reviews, newest first. */
+export const getProductReviews = cache(async (productId: string): Promise<Review[]> => {
+  const db = createPublicClient();
+  return fetchAll<Review>((from, to) =>
+    db
+      .from("reviews")
+      .select("id, name, location, rating, body, created_at")
+      .eq("product_id", productId)
+      .eq("approved", true)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+});
 
 /** Single-row settings table (WhatsApp number, phone, email, homepage stats...). */
 export const getSettings = cache(async (): Promise<Settings | null> => {

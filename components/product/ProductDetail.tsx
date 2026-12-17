@@ -15,12 +15,13 @@ import {
   TruckIcon,
 } from "@/components/icons";
 import ProductCard from "@/components/product/ProductCard";
+import ProductReviews from "@/components/product/ProductReviews";
 import RatingStars from "@/components/product/RatingStars";
 import ReviewForm from "@/components/product/ReviewForm";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
 import { isOutOfStock } from "@/lib/stock";
-import type { Product, ProductDetail as ProductDetailType } from "@/lib/types";
+import type { Product, ProductDetail as ProductDetailType, Review } from "@/lib/types";
 
 const TABS = ["description", "ingredients", "nutrition", "benefits"] as const;
 type Tab = (typeof TABS)[number];
@@ -34,9 +35,11 @@ const TRUST = [
 export default function ProductDetail({
   product,
   related,
+  reviews,
 }: {
   product: ProductDetailType;
   related: Product[];
+  reviews: Review[];
 }) {
   const { addItem, toggleWishlist, isWishlisted, addRecentlyViewed } = useCart();
   const [qty, setQty] = useState(1);
@@ -261,6 +264,8 @@ export default function ProductDetail({
           )}
         </div>
       </section>
+
+      <ProductReviews key={product.id} reviews={reviews} />
 
       <section className="container-x pb-16">
         <ReviewForm key={product.id} productId={product.id} />

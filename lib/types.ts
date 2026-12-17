@@ -20,6 +20,16 @@ export type Product = {
   rating?: RatingSummary;
 };
 
+/** An approved review as shown on the product page. */
+export type Review = {
+  id: string;
+  name: string;
+  location: string | null;
+  rating: number;
+  body: string | null;
+  created_at: string;
+};
+
 export type NutritionFact = { label: string; value: string };
 
 /** Full product row for the product page. */

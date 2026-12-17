@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductDetail from "@/components/product/ProductDetail";
-import { getProductBySlug, getProductSlugs, getRelatedProducts } from "@/lib/data";
+import { getProductBySlug, getProductReviews, getProductSlugs, getRelatedProducts } from "@/lib/data";
 
 export const revalidate = 300;
 
@@ -38,7 +38,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const related = await getRelatedProducts(product.id);
+  const [related, reviews] = await Promise.all([getRelatedProducts(product.id), getProductReviews(product.id)]);
 
   // Product structured data (SEO only, nothing visible). aggregateRating only when real reviews exist.
   const jsonLd = {
@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <ProductDetail product={product} related={related} />
+      <ProductDetail product={product} related={related} reviews={reviews} />
     </>
   );
 }
