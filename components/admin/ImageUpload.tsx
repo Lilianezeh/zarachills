@@ -1,5 +1,6 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import { useRef, useState } from "react";
 import { ImagePlus, Trash2, UploadCloud } from "lucide-react";
 import { createImageUpload } from "@/app/admin/actions/upload";
@@ -55,10 +56,9 @@ export default function ImageUpload({
     <div>
       <span className="block text-xs font-medium text-stone-500 dark:text-dark-100 mb-1">{label}</span>
       <div className="flex flex-col sm:flex-row gap-3">
-        <div className="w-full sm:w-32 aspect-square sm:h-32 rounded-xl overflow-hidden bg-gradient-to-br from-primary-50 to-secondary-50 border border-stone-200 dark:border-dark-500 flex items-center justify-center shrink-0">
+        <div className="relative w-full sm:w-32 aspect-square sm:h-32 rounded-xl overflow-hidden bg-gradient-to-br from-primary-50 to-secondary-50 border border-stone-200 dark:border-dark-500 flex items-center justify-center shrink-0">
           {value ? (
-            // eslint-disable-next-line @next/next/no-img-element -- admin preview of any URL
-            <img src={value} alt="" className="w-full h-full object-cover" />
+            <SiteImage src={value} alt="" fill sizes="128px" className="object-cover" />
           ) : (
             <ImagePlus className="h-8 w-8 text-stone-300" />
           )}

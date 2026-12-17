@@ -20,8 +20,17 @@ export default function ThemeToggle() {
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !ref.current?.contains(document.activeElement)) return;
+      setOpen(false);
+      ref.current.querySelector("button")?.focus();
+    };
     document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   return (
@@ -30,6 +39,7 @@ export default function ThemeToggle() {
         onClick={() => setOpen(!open)}
         className="p-2 rounded-full hover:bg-dark-600/5 dark:hover:bg-white/10 transition-colors"
         aria-label="Toggle theme"
+        aria-expanded={open}
       >
         {/* Both icons render and CSS picks one, so the server HTML matches the stored theme. */}
         <MoonIcon className="hidden dark:block h-5 w-5 text-secondary-400" />

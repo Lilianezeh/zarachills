@@ -26,6 +26,7 @@ export type ProductFormValues = {
   compare_at_price: string;
   image_url: string;
   barcode: string;
+  nafdac_number: string;
   ingredients: string[];
   how_to_use: string;
   nutrition: NutritionRow[];
@@ -49,6 +50,7 @@ export const EMPTY_PRODUCT: ProductFormValues = {
   compare_at_price: "",
   image_url: "",
   barcode: "",
+  nafdac_number: "",
   ingredients: [],
   how_to_use: "",
   nutrition: [],
@@ -86,6 +88,7 @@ export default function ProductForm({ initial, siteUrl }: { initial: ProductForm
           compare_at_price: num(v.compare_at_price),
           image_url: v.image_url,
           barcode: v.barcode,
+          nafdac_number: v.nafdac_number,
           ingredients: v.ingredients.map((s) => s.trim()).filter(Boolean),
           how_to_use: v.how_to_use,
           nutrition: v.nutrition.filter((r) => r.label.trim() || r.value.trim()),
@@ -205,10 +208,13 @@ export default function ProductForm({ initial, siteUrl }: { initial: ProductForm
       </section>
 
       <section className={`${card} p-5 space-y-4`}>
-        <h2 className="font-heading font-semibold text-stone-700 dark:text-dark-100">Image, barcode and QR code</h2>
+        <h2 className="font-heading font-semibold text-stone-700 dark:text-dark-100">Image, barcode, NAFDAC and QR code</h2>
         <ImageUpload kind="products" value={v.image_url} onChange={(u) => set("image_url", u)} />
         <Field label="Barcode (EAN / UPC)" hint="8–14 digits.">
           <input value={v.barcode} inputMode="numeric" maxLength={14} onChange={(e) => set("barcode", e.target.value.replace(/\D/g, ""))} className={`${inputCls} max-w-xs font-mono`} />
+        </Field>
+        <Field label="NAFDAC registration number" hint="Optional. Shown on the product page only when filled in.">
+          <input value={v.nafdac_number} maxLength={40} onChange={(e) => set("nafdac_number", e.target.value)} className={`${inputCls} max-w-xs font-mono`} />
         </Field>
         <div>
           <span className="block text-xs font-medium text-stone-500 dark:text-dark-100 mb-2">QR code to the product page</span>

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
+import Analytics from "@/components/Analytics";
 import { CartProvider } from "@/lib/cart";
+import { SITE_URL } from "@/lib/site";
 import { ThemeProvider } from "@/lib/theme";
 import { themeInitScript } from "@/lib/theme-script";
 import "./globals.css";
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s | Zarachills Organic Blends",
   },
   description: "Organic functional juices made in Nigeria.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
 };
 
 export const viewport: Viewport = {
@@ -42,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <ThemeProvider>
           <CartProvider>{children}</CartProvider>
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>

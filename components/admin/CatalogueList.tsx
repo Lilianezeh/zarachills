@@ -1,5 +1,6 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Package, Pencil, Plus } from "lucide-react";
@@ -64,10 +65,9 @@ export default function CatalogueList({ kind, rows }: { kind: "product" | "bundl
                 <tr key={r.id} className={`border-b last:border-0 border-stone-50 dark:border-dark-500 ${r.is_active ? "" : "opacity-60"}`}>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-xl overflow-hidden bg-primary-50 shrink-0">
+                      <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-primary-50 shrink-0">
                         {r.image_url && (
-                          // eslint-disable-next-line @next/next/no-img-element -- admin thumbnails
-                          <img src={r.image_url} alt="" className="w-full h-full object-cover" />
+                          <SiteImage src={r.image_url} alt="" fill sizes="64px" className="object-cover" />
                         )}
                       </div>
                       <div className="min-w-0">

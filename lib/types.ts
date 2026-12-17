@@ -37,6 +37,8 @@ export type ProductDetail = Product & {
   ingredients: string[];
   nutrition: NutritionFact[];
   benefits: string[];
+  /** Null until filled in in Admin (and while supabase/phase-6-nafdac.sql has not been run). */
+  nafdac_number: string | null;
 };
 
 export type BundleWithItems = Bundle & {

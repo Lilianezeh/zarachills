@@ -1,8 +1,8 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRightIcon,
   MinusIcon,
@@ -19,7 +19,6 @@ import { formatNaira } from "@/lib/format";
 export default function CartView() {
   const { ready, items, removeItem, updateQuantity, subtotal, discount, total, promo, promoError, applyPromo, removePromo, clearCart } =
     useCart();
-  const router = useRouter();
   const [code, setCode] = useState("");
   const [checking, setChecking] = useState(false);
 
@@ -57,13 +56,12 @@ export default function CartView() {
         <div className="lg:col-span-2 space-y-4">
           {items.map((item) => (
             <div key={item.id} className="card p-4 flex gap-4">
-              <div
-                onClick={() => router.push(`/product/${item.slug}`)}
-                className="w-24 h-24 rounded-2xl overflow-hidden bg-primary-50 cursor-pointer shrink-0"
+              <Link
+                href={item.type === "bundle" ? "/bundles" : `/product/${item.slug}`}
+                className="relative block w-24 h-24 rounded-2xl overflow-hidden bg-primary-50 shrink-0"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-                <img src={item.image_url || undefined} alt={item.name} className="w-full h-full object-cover" />
-              </div>
+                <SiteImage src={item.image_url} alt={item.name} fill sizes="96px" className="object-cover" />
+              </Link>
               <div className="flex-1 flex flex-col">
                 <div className="flex items-start justify-between">
                   <div>
@@ -135,6 +133,7 @@ export default function CartView() {
                     onChange={(e) => setCode(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && onApply()}
                     placeholder="Promo code"
+                    aria-label="Promo code"
                     className="input-field text-sm"
                   />
                   <button
@@ -145,7 +144,7 @@ export default function CartView() {
                     Apply
                   </button>
                 </div>
-                {promoError && <p className="text-red-500 text-xs mt-2">{promoError}</p>}
+                {promoError && <p role="alert" className="text-red-500 text-xs mt-2">{promoError}</p>}
               </div>
             )}
             <div className="space-y-3 mb-6">

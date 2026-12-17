@@ -29,6 +29,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
     compare_at_price: p.compare_at_price == null ? "" : String(p.compare_at_price),
     image_url: p.image_url ?? "",
     barcode: p.barcode ?? "",
+    nafdac_number: p.nafdac_number ?? "",
     ingredients: p.ingredients ?? [],
     how_to_use: p.how_to_use ?? "",
     nutrition: Array.isArray(p.nutrition) ? p.nutrition : [],

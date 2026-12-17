@@ -1,5 +1,6 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,8 @@ import { formatNaira } from "@/lib/format";
 import { isOutOfStock } from "@/lib/stock";
 import type { Product } from "@/lib/types";
 
-export default function ProductCard({ product }: { product: Product }) {
+/** `eager`: for cards visible without scrolling, so their image is not lazy loaded. */
+export default function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
   const { addItem, toggleWishlist, isWishlisted } = useCart();
   const router = useRouter();
   const [added, setAdded] = useState(false);
@@ -45,12 +47,13 @@ export default function ProductCard({ product }: { product: Product }) {
       className="card card-hover cursor-pointer group overflow-hidden flex flex-col"
     >
       <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-primary-50 to-secondary-50">
-        {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-        <img
-          src={product.image_url || ""}
+        <SiteImage
+          src={product.image_url}
           alt={product.name}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          fill
+          sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+          loading={eager ? "eager" : "lazy"}
+          className="object-cover transition-transform duration-700 group-hover:scale-110"
         />
         {soldOut && (
           <span className="absolute bottom-3 left-3 badge bg-dark-600 text-white">Out of Stock</span>
@@ -63,7 +66,8 @@ export default function ProductCard({ product }: { product: Product }) {
         <button
           onClick={onWishlist}
           className="absolute top-3 right-3 p-2 rounded-full bg-white/80 backdrop-blur-sm hover:bg-white transition-all"
-          aria-label="Add to wishlist"
+          aria-label={`${wishlisted ? "Remove" : "Add"} ${product.name} ${wishlisted ? "from" : "to"} wishlist`}
+          aria-pressed={wishlisted}
         >
           <HeartIcon
             className={`h-4 w-4 transition-colors ${wishlisted ? "fill-accent-500 text-accent-500" : "text-dark-400"}`}
@@ -106,7 +110,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 ? "bg-primary-500 text-white scale-110"
                 : "bg-primary-50 text-primary-600 hover:bg-primary-500 hover:text-white"
             }`}
-            aria-label={soldOut ? "Out of stock" : "Add to cart"}
+            aria-label={soldOut ? `${product.name} is out of stock` : `Add ${product.name} to cart`}
           >
             {added ? <ShoppingBagIcon className="h-4 w-4" /> : <PlusIcon className="h-4 w-4" />}
           </button>
