@@ -1,3 +1,4 @@
+import SiteImage from "@/components/SiteImage";
 import Link from "next/link";
 import { ArrowRightIcon } from "@/components/icons";
 
@@ -19,8 +20,7 @@ export default function LegalPage({
     <div className="pt-20 min-h-screen">
       <section className="relative py-24 bg-dark-600 overflow-hidden">
         <div className="absolute inset-0 opacity-20">
-          {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the About page */}
-          <img src="/images/about-hero.png" alt="" className="w-full h-full object-cover" />
+          <SiteImage src="/images/about-hero.png" alt="" fill sizes="100vw" quality={60} loading="eager" className="object-cover" />
         </div>
         <div className="container-x relative z-10 text-center">
           <span className="badge bg-white/20 text-white mb-4">{badge}</span>

@@ -120,6 +120,16 @@ export const getProductSlugs = async (): Promise<string[]> => {
   return (data ?? []).map((p) => p.slug);
 };
 
+/** Read on its own so product pages keep working before supabase/phase-6-nafdac.sql is run. */
+async function getNafdacNumber(productId: string): Promise<string | null> {
+  const { data, error } = await createPublicClient().from("products").select("nafdac_number").eq("id", productId).maybeSingle();
+  if (error) {
+    console.warn(`NAFDAC number not available (run supabase/phase-6-nafdac.sql): ${error.message}`);
+    return null;
+  }
+  return (data?.nafdac_number as string | null | undefined) ?? null;
+}
+
 export const getProductBySlug = cache(async (slug: string): Promise<ProductDetail | null> => {
   const { data, error } = await createPublicClient()
     .from("products")
@@ -129,7 +139,8 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
     .maybeSingle();
   if (error) throw new Error(`getProductBySlug: ${error.message}`);
   if (!data) return null;
-  return (await withRatings([data as ProductDetail]))[0];
+  const product = { ...(data as ProductDetail), nafdac_number: await getNafdacNumber(data.id) };
+  return (await withRatings([product]))[0];
 });
 
 /** "You May Also Like": the first 4 other products, as on the old site. */

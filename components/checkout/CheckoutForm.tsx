@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import SiteImage from "@/components/SiteImage";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -16,6 +17,7 @@ import {
   TruckIcon,
 } from "@/components/icons";
 import BankTransferPanel from "@/components/checkout/BankTransferPanel";
+import { analyticsEnabled, trackBeginCheckout, trackPurchase } from "@/lib/analytics";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
 import { computeTotals } from "@/lib/pricing";
@@ -102,6 +104,14 @@ export default function CheckoutForm({ settings }: { settings: CheckoutSettings 
   // A card order that was created but not paid yet (popup closed): retry without making a second order.
   const pending = useRef<{ order: CreatedOrder; fingerprint: string } | null>(null);
 
+  // begin_checkout once per visit, when the saved cart has loaded and is not empty.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !ready || items.length === 0) return;
+    checkoutTracked.current = true;
+    trackBeginCheckout(items, subtotal);
+  }, [ready, items, subtotal]);
+
   if (!ready) return <div className="pt-20 min-h-screen" />;
 
   if (items.length === 0 && status !== "done") {
@@ -131,10 +141,15 @@ export default function CheckoutForm({ settings }: { settings: CheckoutSettings 
 
   const confirmationUrl = (o: CreatedOrder) => `/order-confirmation/${o.order_id}?t=${encodeURIComponent(o.token)}`;
 
-  const finish = (order: CreatedOrder) => {
+  /** `purchased`: false for a card payment that Paystack has not confirmed. */
+  const finish = (order: CreatedOrder, purchased = true) => {
+    if (purchased) trackPurchase(order.order_number, items, order.total);
     setStatus("done");
     clearCart();
-    router.push(confirmationUrl(order));
+    // With analytics on, load the confirmation page fresh: its address holds a secret token, and a
+    // page loaded this way never has the Google or Meta scripts in it.
+    if (analyticsEnabled) window.location.assign(confirmationUrl(order));
+    else router.push(confirmationUrl(order));
   };
 
   const openPaystack = async (order: CreatedOrder, params: PaystackParams) => {
@@ -149,16 +164,20 @@ export default function CheckoutForm({ settings }: { settings: CheckoutSettings 
       callback: (response) => {
         // The popup says it worked; the server asks Paystack to confirm before marking the order paid.
         setStatus("processing");
+        let paid = false;
         fetch("/api/paystack/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ reference: response.reference }),
         })
+          .then((res) => {
+            paid = res.ok;
+          })
           .catch(() => {})
           .finally(() => {
             // The confirmation page shows "payment pending" until the webhook/verify has settled.
             pending.current = null;
-            finish(order);
+            finish(order, paid);
           });
       },
       onClose: () => {
@@ -508,9 +527,8 @@ export default function CheckoutForm({ settings }: { settings: CheckoutSettings 
             <div className="space-y-3 mb-6 max-h-64 overflow-y-auto">
               {items.map((item) => (
                 <div key={item.id} className="flex gap-3">
-                  <div className="w-14 h-14 rounded-xl overflow-hidden bg-primary-50 shrink-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-                    <img src={item.image_url || undefined} alt={item.name} className="w-full h-full object-cover" />
+                  <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-primary-50 shrink-0">
+                    <SiteImage src={item.image_url} alt={item.name} fill sizes="64px" className="object-cover" />
                   </div>
                   <div className="flex-1">
                     <p className="font-medium text-sm text-dark-600">{item.name}</p>

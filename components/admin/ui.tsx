@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useRef, useState, useTransition } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, X } from "lucide-react";
 import type { ActionResult } from "@/lib/admin/result";
+import { useOverlay } from "@/lib/use-overlay";
 import { btnDanger, btnGhost, card } from "@/components/admin/styles";
 
 /* ---------- Toasts ---------- */
@@ -134,12 +135,12 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  useEscape(open, onCancel);
+  const ref = useOverlay<HTMLDivElement>(open, onCancel);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
       <div className="absolute inset-0 bg-black/50" onClick={onCancel} />
-      <div className={`${card} relative w-full max-w-sm p-6`}>
+      <div ref={ref} className={`${card} relative w-full max-w-sm p-6`}>
         <h2 id="confirm-title" className="font-heading font-bold text-stone-800 dark:text-dark-100 text-lg mb-2">
           {title}
         </h2>
@@ -168,12 +169,12 @@ export function Drawer({
   onClose: () => void;
   children: React.ReactNode;
 }) {
-  useEscape(open, onClose);
+  const ref = useOverlay<HTMLDivElement>(open, onClose);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="absolute top-0 right-0 bottom-0 w-full max-w-lg bg-white dark:bg-dark-600 shadow-2xl flex flex-col animate-slide-in-right">
+      <div ref={ref} className="absolute top-0 right-0 bottom-0 w-full max-w-lg bg-white dark:bg-dark-600 shadow-2xl flex flex-col animate-slide-in-right">
         <div className="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-dark-500">
           <h2 className="font-heading font-bold text-stone-800 dark:text-dark-100 text-lg">{title}</h2>
           <button onClick={onClose} className="w-8 h-8 rounded-lg hover:bg-stone-100 dark:hover:bg-dark-500 flex items-center justify-center" aria-label="Close">
@@ -184,15 +185,6 @@ export function Drawer({
       </div>
     </div>
   );
-}
-
-function useEscape(active: boolean, onEscape: () => void) {
-  useEffect(() => {
-    if (!active) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onEscape();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [active, onEscape]);
 }
 
 /* ---------- Display ---------- */

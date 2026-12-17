@@ -1,5 +1,6 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink, MessageCircle, Package, Trash2 } from "lucide-react";
@@ -68,10 +69,9 @@ export default function OrdersList({ orders }: { orders: AdminOrder[] }) {
                 </div>
                 <div className="hidden sm:flex gap-1">
                   {o.items.slice(0, 3).map((it) => (
-                    <div key={it.id} className="w-8 h-8 rounded-lg overflow-hidden bg-primary-50">
+                    <div key={it.id} className="relative w-8 h-8 rounded-lg overflow-hidden bg-primary-50">
                       {it.image_url && (
-                        // eslint-disable-next-line @next/next/no-img-element -- admin thumbnails
-                        <img src={it.image_url} alt={it.name} className="w-full h-full object-cover" />
+                        <SiteImage src={it.image_url} alt={it.name} fill sizes="32px" className="object-cover" />
                       )}
                     </div>
                   ))}
@@ -165,10 +165,9 @@ export default function OrdersList({ orders }: { orders: AdminOrder[] }) {
               <ul className="space-y-3">
                 {open.items.map((it) => (
                   <li key={it.id} className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-primary-50 shrink-0">
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-primary-50 shrink-0">
                       {it.image_url && (
-                        // eslint-disable-next-line @next/next/no-img-element -- admin thumbnails
-                        <img src={it.image_url} alt="" className="w-full h-full object-cover" />
+                        <SiteImage src={it.image_url} alt="" fill sizes="48px" className="object-cover" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">

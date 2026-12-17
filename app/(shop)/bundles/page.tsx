@@ -34,6 +34,9 @@ export default async function BundlesPage() {
 
       <section className="container-x py-12">
         <div className="grid md:grid-cols-2 gap-8">
+          {bundles.length === 0 && (
+            <p className="text-dark-200 text-lg text-center py-20 md:col-span-2">No bundles available right now. Check back soon.</p>
+          )}
           {bundles.map((bundle, i) => (
             <BundleCard key={bundle.id} bundle={bundle} index={i} />
           ))}

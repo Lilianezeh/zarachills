@@ -1,5 +1,6 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import QRCode from "qrcode";
@@ -21,8 +22,7 @@ export default function QrCodePanel({ url, filename }: { url: string; filename: 
   return (
     <div className="flex items-center gap-4">
       <div className="w-28 h-28 rounded-xl border border-stone-200 bg-white flex items-center justify-center overflow-hidden shrink-0">
-        {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
-        {src ? <img src={src} alt={`QR code for ${url}`} className="w-full h-full" /> : null}
+        <SiteImage src={src} alt={`QR code for ${url}`} width={112} height={112} className="w-full h-full" />
       </div>
       <div className="min-w-0">
         <p className="text-xs text-stone-500 break-all mb-2">{url}</p>

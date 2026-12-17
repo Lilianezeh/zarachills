@@ -1,3 +1,4 @@
+import SiteImage from "@/components/SiteImage";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -61,9 +62,8 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
             <ClockIcon className="h-3 w-3" /> {readTime(post.read_minutes)}
           </span>
         </div>
-        <div className="aspect-video rounded-3xl overflow-hidden mb-8">
-          {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-          <img src={post.cover_url || undefined} alt={post.title} className="w-full h-full object-cover" />
+        <div className="relative aspect-video rounded-3xl overflow-hidden mb-8">
+          <SiteImage src={post.cover_url} alt={post.title} fill sizes="(min-width: 768px) 720px, 100vw" loading="eager" fetchPriority="high" className="object-cover" />
         </div>
         <div className="prose prose-lg max-w-none">
           {post.excerpt && (

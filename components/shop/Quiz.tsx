@@ -1,5 +1,6 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -159,12 +160,13 @@ export default function Quiz({ blends }: { blends: Product[] }) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               {results.map((product) => (
                 <div key={product.id} className="card overflow-hidden group">
-                  <div className="aspect-square overflow-hidden bg-gradient-to-br from-primary-50 to-secondary-50">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-                    <img
-                      src={product.image_url || ""}
+                  <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-primary-50 to-secondary-50">
+                    <SiteImage
+                      src={product.image_url}
                       alt={product.name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      fill
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                   </div>
                   <div className="p-5">

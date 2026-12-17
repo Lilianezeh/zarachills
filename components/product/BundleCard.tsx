@@ -1,5 +1,6 @@
 "use client";
 
+import SiteImage from "@/components/SiteImage";
 import { useRouter } from "next/navigation";
 import { PackageIcon, ShoppingBagIcon } from "@/components/icons";
 import { useCart } from "@/lib/cart";
@@ -33,12 +34,13 @@ export default function BundleCard({ bundle, index }: { bundle: BundleWithItems;
     <div className="card overflow-hidden group animate-fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
       <div className="grid sm:grid-cols-2">
         <div className="relative aspect-square sm:aspect-auto overflow-hidden bg-gradient-to-br from-primary-50 to-secondary-50">
-          {/* eslint-disable-next-line @next/next/no-img-element -- plain img, same as the old site */}
-          <img
-            src={bundle.image_url || ""}
+          <SiteImage
+            src={bundle.image_url}
             alt={bundle.name}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            fill
+            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+            loading={index === 0 ? "eager" : "lazy"}
+            className="object-cover transition-transform duration-700 group-hover:scale-110"
           />
           {bundle.badge && (
             <span className="absolute top-4 left-4 badge bg-secondary-500 text-dark-600 dark:text-dark-100">
