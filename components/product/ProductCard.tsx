@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { HeartIcon, PlusIcon, ShoppingBagIcon } from "@/components/icons";
 import RatingStars from "@/components/product/RatingStars";
 import { useCart } from "@/lib/cart";
+import { discountInfo } from "@/lib/discount";
 import { formatNaira } from "@/lib/format";
 import { isOutOfStock } from "@/lib/stock";
 import type { Product } from "@/lib/types";
@@ -18,8 +19,7 @@ export default function ProductCard({ product, eager = false }: { product: Produ
   const [added, setAdded] = useState(false);
   const wishlisted = isWishlisted(product.id);
   const soldOut = isOutOfStock(product);
-  // `> 0` so a missing/zero compare price never renders a stray "0".
-  const original = product.compare_at_price && product.compare_at_price > 0 ? product.compare_at_price : null;
+  const discount = discountInfo(product.price, product.compare_at_price);
 
   const onAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -73,9 +73,9 @@ export default function ProductCard({ product, eager = false }: { product: Produ
             className={`h-4 w-4 transition-colors ${wishlisted ? "fill-accent-500 text-accent-500" : "text-dark-400"}`}
           />
         </button>
-        {original && (
+        {!!discount?.percent && (
           <span className="absolute bottom-3 left-3 badge bg-accent-500 text-white">
-            -{Math.round((1 - product.price / original) * 100)}%
+            -{discount.percent}%
           </span>
         )}
       </div>
@@ -98,8 +98,8 @@ export default function ProductCard({ product, eager = false }: { product: Produ
         <div className="flex items-center justify-between mt-auto">
           <div className="flex items-baseline gap-2">
             <span className="font-heading font-bold text-lg text-primary-600">{formatNaira(product.price)}</span>
-            {original && (
-              <span className="text-sm text-dark-200 dark:text-white line-through">{formatNaira(original)}</span>
+            {discount && (
+              <span className="text-sm text-dark-200 dark:text-white line-through">{formatNaira(discount.original)}</span>
             )}
           </div>
           <button

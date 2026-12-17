@@ -23,6 +23,7 @@ import {
 import AddBundleButton from "@/components/product/AddBundleButton";
 import ProductCard from "@/components/product/ProductCard";
 import { getBundles, getFeaturedBlends, getSettings } from "@/lib/data";
+import { discountInfo } from "@/lib/discount";
 import { formatNaira } from "@/lib/format";
 import { GOALS } from "@/lib/site";
 
@@ -354,8 +355,7 @@ export default async function Home() {
             </div>
             <div className="grid md:grid-cols-2 gap-6">
               {bundles.map((bundle) => {
-                const compare = bundle.compare_at_price && bundle.compare_at_price > 0 ? bundle.compare_at_price : null;
-                const saving = compare ? compare - bundle.price : 0;
+                const discount = discountInfo(bundle.price, bundle.compare_at_price);
                 return (
                   <div key={bundle.id} className="card overflow-hidden group">
                     <div className="grid sm:grid-cols-2">
@@ -381,13 +381,13 @@ export default async function Home() {
                             <span className="font-heading text-2xl font-bold text-primary-600">
                               {formatNaira(bundle.price)}
                             </span>
-                            {compare && (
+                            {discount && (
                               <>
                                 <span className="text-dark-200 line-through">
-                                  {formatNaira(compare)}
+                                  {formatNaira(discount.original)}
                                 </span>
                                 <span className="badge bg-accent-100 text-accent-700">
-                                  Save {formatNaira(saving)}
+                                  Save {formatNaira(discount.saving)}
                                 </span>
                               </>
                             )}

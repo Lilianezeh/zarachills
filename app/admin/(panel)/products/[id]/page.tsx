@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ProductForm, { type ProductFormValues } from "@/components/admin/ProductForm";
 import { requireAdminPage } from "@/lib/server/admin-auth";
 import { SITE_URL } from "@/lib/site";
+import { loadPrices } from "@/lib/admin/price-fields";
 
 export const metadata: Metadata = { title: "Edit product" };
 
@@ -25,8 +26,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
     category: p.category,
     badge: p.badge ?? "",
     goals: p.goals ?? [],
-    price: String(p.price),
-    compare_at_price: p.compare_at_price == null ? "" : String(p.compare_at_price),
+    prices: loadPrices(p.price, p.compare_at_price),
     image_url: p.image_url ?? "",
     barcode: p.barcode ?? "",
     nafdac_number: p.nafdac_number ?? "",
