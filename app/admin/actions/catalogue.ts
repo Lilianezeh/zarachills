@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { type ActionResult, fail, ok } from "@/lib/admin/result";
+import { compareAtFor, priceError } from "@/lib/discount";
 import { adminAction } from "@/lib/server/admin-auth";
 import { revalidateSite } from "@/lib/server/revalidate";
 
@@ -15,8 +16,11 @@ const text = (max: number) =>
     .max(max)
     .transform((v) => v || null);
 const list = z.array(z.string().trim().min(1).max(200)).max(40);
-const money = z.number().int().min(0).max(100_000_000);
-const optionalMoney = money.nullable();
+const money = z
+  .number()
+  .int("Prices must be in whole naira.")
+  .min(0, "Prices cannot be negative.")
+  .max(100_000_000, "That price is too high.");
 // An uploaded image (https URL) or a file served from /public.
 const imageUrl = z
   .string()
@@ -30,13 +34,19 @@ const base = {
   name: z.string().trim().min(1, "Name is required").max(120),
   slug: z.string().trim().toLowerCase().min(1, "Slug is required").max(80).regex(SLUG, "Slug: lowercase letters, numbers and dashes only"),
   price: money,
-  compare_at_price: optionalMoney,
+  /** Equal to `price` when there is no discount. */
+  original_price: money,
   image_url: imageUrl,
   is_active: z.boolean(),
   out_of_stock: z.boolean(),
   /** Current stock value, kept as is while the product is not out of stock. */
   stock: z.number().int().min(0).nullable(),
   sort_order: z.number().int().min(0).max(10_000),
+};
+
+const checkPrices = (v: { price: number; original_price: number }, ctx: z.RefinementCtx) => {
+  const error = priceError(v.original_price, v.price);
+  if (error) ctx.addIssue({ code: "custom", message: error.message });
 };
 
 const productSchema = z.object({
@@ -56,7 +66,7 @@ const productSchema = z.object({
     .max(14)
     .regex(/^(\d{8,14})?$/, "Barcode must be 8–14 digits (EAN or UPC)")
     .transform((v) => v || null),
-});
+}).superRefine(checkPrices);
 
 const bundleSchema = z.object({
   ...base,
@@ -66,7 +76,7 @@ const bundleSchema = z.object({
     .array(z.object({ product_id: z.string().uuid(), quantity: z.number().int().min(1).max(20) }))
     .min(1, "Add at least one product to the bundle")
     .max(20),
-});
+}).superRefine(checkPrices);
 
 export type ProductInput = z.input<typeof productSchema>;
 export type BundleInput = z.input<typeof bundleSchema>;
@@ -81,10 +91,15 @@ const dbMessage = (e: { code?: string; message: string }) =>
 export async function saveProduct(input: ProductInput): Promise<ActionResult<{ id: string }>> {
   const parsed = productSchema.safeParse(input);
   if (!parsed.success) return fail(firstIssue(parsed.error));
-  const { id, out_of_stock, stock, ...rest } = parsed.data;
+  const { id, out_of_stock, stock, original_price, ...rest } = parsed.data;
   void out_of_stock;
   void stock;
-  const row = { ...rest, stock: stockValue(parsed.data), updated_at: new Date().toISOString() };
+  const row = {
+    ...rest,
+    compare_at_price: compareAtFor(original_price, rest.price),
+    stock: stockValue(parsed.data),
+    updated_at: new Date().toISOString(),
+  };
 
   return adminAction(async (db) => {
     if (id) {
@@ -125,10 +140,10 @@ export async function setProductFlags(
 export async function saveBundle(input: BundleInput): Promise<ActionResult<{ id: string }>> {
   const parsed = bundleSchema.safeParse(input);
   if (!parsed.success) return fail(firstIssue(parsed.error));
-  const { id, items, out_of_stock, stock, ...rest } = parsed.data;
+  const { id, items, out_of_stock, stock, original_price, ...rest } = parsed.data;
   void out_of_stock;
   void stock;
-  const row = { ...rest, stock: stockValue(parsed.data) };
+  const row = { ...rest, compare_at_price: compareAtFor(original_price, rest.price), stock: stockValue(parsed.data) };
   // The same product twice would break the (bundle_id, product_id) key: merge quantities.
   const merged = new Map<string, number>();
   for (const it of items) merged.set(it.product_id, (merged.get(it.product_id) ?? 0) + it.quantity);

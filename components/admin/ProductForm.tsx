@@ -7,9 +7,11 @@ import { Save } from "lucide-react";
 import { saveProduct } from "@/app/admin/actions/catalogue";
 import ImageUpload from "@/components/admin/ImageUpload";
 import { type NutritionRow, NutritionEditor, StringListEditor } from "@/components/admin/ListEditors";
+import PriceFields from "@/components/admin/PriceFields";
 import QrCodePanel from "@/components/admin/QrCodePanel";
 import { btnGhost, btnPrimary, card, inputCls } from "@/components/admin/styles";
 import { Field, Spinner, Switch, useRun } from "@/components/admin/ui";
+import { type PriceFields as Prices, loadPrices, savedPrices } from "@/lib/admin/price-fields";
 import { slugify } from "@/lib/admin/text";
 import { GOALS } from "@/lib/site";
 
@@ -22,8 +24,7 @@ export type ProductFormValues = {
   category: "blend" | "snack";
   badge: string;
   goals: string[];
-  price: string;
-  compare_at_price: string;
+  prices: Prices;
   image_url: string;
   barcode: string;
   ingredients: string[];
@@ -45,8 +46,7 @@ export const EMPTY_PRODUCT: ProductFormValues = {
   category: "blend",
   badge: "",
   goals: [],
-  price: "",
-  compare_at_price: "",
+  prices: loadPrices(null, null),
   image_url: "",
   barcode: "",
   ingredients: [],
@@ -60,7 +60,6 @@ export const EMPTY_PRODUCT: ProductFormValues = {
 };
 
 const BADGES = ["Best Seller", "Popular", "New", "Trending"];
-const num = (v: string) => (v.trim() === "" ? null : Number(v));
 
 export default function ProductForm({ initial, siteUrl }: { initial: ProductFormValues; siteUrl: string }) {
   const router = useRouter();
@@ -82,8 +81,7 @@ export default function ProductForm({ initial, siteUrl }: { initial: ProductForm
           category: v.category,
           badge: (v.badge || null) as "Best Seller" | "Popular" | "New" | "Trending" | null,
           goals: v.goals as never,
-          price: Number(v.price),
-          compare_at_price: num(v.compare_at_price),
+          ...savedPrices(v.prices),
           image_url: v.image_url,
           barcode: v.barcode,
           ingredients: v.ingredients.map((s) => s.trim()).filter(Boolean),
@@ -181,13 +179,8 @@ export default function ProductForm({ initial, siteUrl }: { initial: ProductForm
 
       <section className={`${card} p-5 space-y-4`}>
         <h2 className="font-heading font-semibold text-stone-700 dark:text-dark-100">Price and stock</h2>
+        <PriceFields value={v.prices} onChange={(x) => set("prices", x)} />
         <div className="grid sm:grid-cols-3 gap-4">
-          <Field label="Price (₦) *">
-            <input required type="number" min={0} step={1} inputMode="numeric" value={v.price} onChange={(e) => set("price", e.target.value)} className={inputCls} />
-          </Field>
-          <Field label="Compare-at price (₦)" hint="Shown struck through.">
-            <input type="number" min={0} step={1} inputMode="numeric" value={v.compare_at_price} onChange={(e) => set("compare_at_price", e.target.value)} className={inputCls} />
-          </Field>
           <Field label="Sort order">
             <input type="number" min={0} step={1} value={v.sort_order} onChange={(e) => set("sort_order", e.target.value)} className={inputCls} />
           </Field>

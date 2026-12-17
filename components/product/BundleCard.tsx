@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { PackageIcon, ShoppingBagIcon } from "@/components/icons";
 import { useCart } from "@/lib/cart";
+import { discountInfo } from "@/lib/discount";
 import { formatNaira } from "@/lib/format";
 import { isOutOfStock } from "@/lib/stock";
 import type { BundleWithItems } from "@/lib/types";
@@ -11,8 +12,7 @@ import type { BundleWithItems } from "@/lib/types";
 export default function BundleCard({ bundle, index }: { bundle: BundleWithItems; index: number }) {
   const { addItem } = useCart();
   const router = useRouter();
-  const compare = bundle.compare_at_price && bundle.compare_at_price > 0 ? bundle.compare_at_price : null;
-  const saving = compare ? compare - bundle.price : 0;
+  const discount = discountInfo(bundle.price, bundle.compare_at_price);
 
   const soldOut = isOutOfStock(bundle);
 
@@ -66,10 +66,10 @@ export default function BundleCard({ bundle, index }: { bundle: BundleWithItems;
           <div className="mt-auto">
             <div className="flex items-baseline gap-3 mb-4">
               <span className="font-heading text-2xl font-bold text-primary-600">{formatNaira(bundle.price)}</span>
-              {compare && (
+              {discount && (
                 <>
-                  <span className="text-dark-200 dark:text-dark-300 line-through">{formatNaira(compare)}</span>
-                  <span className="badge bg-accent-100 text-accent-700">Save {formatNaira(saving)}</span>
+                  <span className="text-dark-200 dark:text-dark-300 line-through">{formatNaira(discount.original)}</span>
+                  <span className="badge bg-accent-100 text-accent-700">Save {formatNaira(discount.saving)}</span>
                 </>
               )}
             </div>

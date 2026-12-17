@@ -19,6 +19,7 @@ import ProductReviews from "@/components/product/ProductReviews";
 import RatingStars from "@/components/product/RatingStars";
 import ReviewForm from "@/components/product/ReviewForm";
 import { useCart } from "@/lib/cart";
+import { discountInfo } from "@/lib/discount";
 import { formatNaira } from "@/lib/format";
 import { isOutOfStock } from "@/lib/stock";
 import type { Product, ProductDetail as ProductDetailType, Review } from "@/lib/types";
@@ -47,8 +48,7 @@ export default function ProductDetail({
   const [added, setAdded] = useState(false);
   const [shareNote, setShareNote] = useState(false);
   const wishlisted = isWishlisted(product.id);
-  // `> 0` so a missing or zero compare price never renders a stray "0".
-  const original = product.compare_at_price && product.compare_at_price > 0 ? product.compare_at_price : null;
+  const discount = discountInfo(product.price, product.compare_at_price);
 
   useEffect(() => {
     addRecentlyViewed(product.id);
@@ -116,9 +116,9 @@ export default function ProductDetail({
                 {product.badge}
               </span>
             )}
-            {original && (
+            {discount && (
               <span className="absolute top-4 right-4 badge bg-accent-500 text-white">
-                Save {formatNaira(original - product.price)}
+                Save {formatNaira(discount.saving)}
               </span>
             )}
           </div>
@@ -139,8 +139,8 @@ export default function ProductDetail({
             <p className="text-lg text-dark-200 dark:text-white mb-4">{product.tagline}</p>
             <div className="flex items-baseline gap-3 mb-6">
               <span className="font-heading text-3xl font-bold text-primary-600">{formatNaira(product.price)}</span>
-              {original && (
-                <span className="text-lg text-dark-200 dark:text-white line-through">{formatNaira(original)}</span>
+              {discount && (
+                <span className="text-lg text-dark-200 dark:text-white line-through">{formatNaira(discount.original)}</span>
               )}
             </div>
             <p className="text-dark-600 dark:text-white leading-relaxed mb-6">{product.description}</p>
