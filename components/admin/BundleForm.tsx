@@ -6,9 +6,12 @@ import { useRouter } from "next/navigation";
 import { Plus, Save, X } from "lucide-react";
 import { saveBundle } from "@/app/admin/actions/catalogue";
 import ImageUpload from "@/components/admin/ImageUpload";
+import PriceFields from "@/components/admin/PriceFields";
 import { btnGhost, btnPrimary, card, inputCls } from "@/components/admin/styles";
 import { Field, Spinner, Switch, useRun } from "@/components/admin/ui";
+import { type PriceFields as Prices, loadPrices, savedPrices } from "@/lib/admin/price-fields";
 import { slugify } from "@/lib/admin/text";
+import { customBadge, discountInfo } from "@/lib/discount";
 
 export type BundleFormValues = {
   id: string | null;
@@ -16,8 +19,7 @@ export type BundleFormValues = {
   slug: string;
   description: string;
   badge: string;
-  price: string;
-  compare_at_price: string;
+  prices: Prices;
   image_url: string;
   is_active: boolean;
   out_of_stock: boolean;
@@ -32,8 +34,7 @@ export const EMPTY_BUNDLE: BundleFormValues = {
   slug: "",
   description: "",
   badge: "",
-  price: "",
-  compare_at_price: "",
+  prices: loadPrices(null, null),
   image_url: "",
   is_active: true,
   out_of_stock: false,
@@ -56,6 +57,13 @@ export default function BundleForm({
   const set = <K extends keyof BundleFormValues>(k: K, val: BundleFormValues[K]) => setV((p) => ({ ...p, [k]: val }));
   const chosen = new Set(v.items.map((i) => i.product_id));
   const available = products.filter((p) => !chosen.has(p.id));
+  const percent = discountInfo(Number(v.prices.price), Number(v.prices.original))?.percent;
+  const badgeHint =
+    v.badge.trim() && !customBadge(v.badge)
+      ? "Typed percentages are not used: the shop works it out from the prices."
+      : percent
+        ? `Leave blank to show "Save ${percent}%" from the prices, or type e.g. "Popular".`
+        : 'e.g. "Popular". With a discount, blank shows "Save X%".';
   const nameOf = (id: string) => products.find((p) => p.id === id)?.name ?? "Unknown product";
 
   const submit = (e: React.FormEvent) => {
@@ -68,8 +76,7 @@ export default function BundleForm({
           slug: v.slug,
           description: v.description,
           badge: v.badge,
-          price: Number(v.price),
-          compare_at_price: v.compare_at_price.trim() === "" ? null : Number(v.compare_at_price),
+          ...savedPrices(v.prices),
           image_url: v.image_url,
           is_active: v.is_active,
           out_of_stock: v.out_of_stock,
@@ -118,18 +125,13 @@ export default function BundleForm({
           <Field label="Description" className="sm:col-span-2">
             <textarea rows={3} value={v.description} maxLength={2000} onChange={(e) => set("description", e.target.value)} className={inputCls} />
           </Field>
-          <Field label="Badge" hint='e.g. "Save 25%", "Popular", "Best Value"'>
+          <Field label="Badge" hint={badgeHint}>
             <input value={v.badge} maxLength={40} onChange={(e) => set("badge", e.target.value)} className={inputCls} />
           </Field>
           <Field label="Sort order">
             <input type="number" min={0} step={1} value={v.sort_order} onChange={(e) => set("sort_order", e.target.value)} className={inputCls} />
           </Field>
-          <Field label="Price (₦) *">
-            <input required type="number" min={0} step={1} inputMode="numeric" value={v.price} onChange={(e) => set("price", e.target.value)} className={inputCls} />
-          </Field>
-          <Field label="Compare-at price (₦)">
-            <input type="number" min={0} step={1} inputMode="numeric" value={v.compare_at_price} onChange={(e) => set("compare_at_price", e.target.value)} className={inputCls} />
-          </Field>
+          <PriceFields value={v.prices} onChange={(x) => set("prices", x)} className="sm:col-span-2" />
         </div>
         <div className="flex flex-wrap gap-8">
           <label className="flex items-center gap-3 text-sm text-stone-600 dark:text-dark-100">

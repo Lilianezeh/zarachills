@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CatalogueList from "@/components/admin/CatalogueList";
+import { bundleBadge } from "@/lib/discount";
 import { requireAdminPage } from "@/lib/server/admin-auth";
 
 export const metadata: Metadata = { title: "Bundles" };
@@ -23,7 +24,7 @@ export default async function BundlesPage() {
         image_url: b.image_url,
         price: b.price,
         compare_at_price: b.compare_at_price,
-        badge: b.badge,
+        badge: bundleBadge(b.badge, b.price, b.compare_at_price),
         detail: ((b.bundle_items ?? []) as unknown as Item[])
           .map((i) => {
             const name = (Array.isArray(i.products) ? i.products[0] : i.products)?.name ?? "?";
