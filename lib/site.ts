@@ -71,3 +71,6 @@ export const BUSINESS_HOURS = [
 export const TOO_MANY_ATTEMPTS = "Too many attempts, try again shortly.";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+
+/** When NEXT_PUBLIC_NOINDEX is "true" (e.g. a staging deploy), search engines are told to stay away. Off by default. */
+export const NOINDEX = process.env.NEXT_PUBLIC_NOINDEX === "true";
