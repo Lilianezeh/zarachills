@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import Analytics from "@/components/Analytics";
 import { CartProvider } from "@/lib/cart";
-import { SITE_URL } from "@/lib/site";
+import { NOINDEX, SITE_URL } from "@/lib/site";
 import { ThemeProvider } from "@/lib/theme";
 import { themeInitScript } from "@/lib/theme-script";
 import "./globals.css";
@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   },
   description: "Organic functional juices made in Nigeria.",
   metadataBase: new URL(SITE_URL),
+  // Pages that set their own `robots` are noindex already; none of them sets index: true.
+  ...(NOINDEX && { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = {
